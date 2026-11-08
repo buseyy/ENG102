@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factory Challenge | Skill-Based Scheduling</title>
+<style>
+:root{
+  --navy:#14283f;--blue:#2864a5;--cyan:#dff3f3;--paper:#f4f6f8;
+  --ink:#243447;--muted:#657587;--orange:#f2a541;--green:#27866d;
+  --red:#c95757;--line:#dce3e9;--white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center;gap:20px}
+.brand{font-weight:800;letter-spacing:1.5px;font-size:14px}
+.tag{font-size:12px;color:#c5d7e8;letter-spacing:1px}
+main{max-width:1100px;margin:38px auto;padding:0 20px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 8px 28px #1c38500b}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:10px 0 16px;color:var(--navy)}
+h2{margin:0 0 8px;color:var(--navy)}
+h3{margin:0 0 10px;color:var(--navy);font-size:17px}
+p{line-height:1.6;color:var(--muted)}
+.eyebrow{color:var(--blue);font-weight:800;letter-spacing:1.6px;font-size:11px;text-transform:uppercase}
+.factory-art{background:linear-gradient(145deg,#e5f1f4,#f5f7f9);border-radius:16px;min-height:230px;display:grid;place-items:center;font-size:100px}
+button{border:0;border-radius:10px;padding:13px 20px;font-weight:750;cursor:pointer;font-size:14px;transition:.15s}
+button:hover{transform:translateY(-1px)}
+.primary{background:var(--blue);color:white}
+.secondary{background:#eaf0f5;color:var(--navy)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hidden{display:none!important}
+.instructions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.instruction{background:#f5f8fa;border-radius:12px;padding:15px}
+.instruction b{display:block;color:var(--navy);margin-bottom:5px}
+.instruction span{font-size:13px;color:var(--muted);line-height:1.45}
+.topline{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px}
+.counter{background:#eaf1f8;color:var(--blue);padding:8px 12px;border-radius:30px;font-size:12px;font-weight:800}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.workers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.worker{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff}
+.worker strong{display:flex;justify-content:space-between;gap:8px;color:var(--navy)}
+.rate{font-size:12px;color:var(--green);font-weight:800;white-space:nowrap}
+.skills{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:10px}
+.skill{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.stars{color:#d18b24;letter-spacing:1px;white-space:nowrap}
+.task-list{display:grid;gap:11px}
+.task{border:1px solid var(--line);border-radius:12px;padding:14px}
+.task-head{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.task-head strong{color:var(--navy)}
+.need{font-size:11px;background:#edf4f8;color:#315d7c;padding:5px 8px;border-radius:7px;line-height:1.4}
+.task small{color:var(--muted)}
+select{width:100%;margin-top:12px;padding:11px;border:1px solid #cbd6df;border-radius:8px;background:white;color:var(--ink);font-size:13px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.warning{background:#fff2e7;border:1px solid #f3d2b3;color:#8a4d19;padding:12px;border-radius:10px;margin-top:14px;font-size:13px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.score{background:#f5f8fa;border:1px solid var(--line);border-radius:14px;padding:20px}
+.score .number{font-size:38px;font-weight:850;color:var(--navy);margin:8px 0}
+.track{height:9px;border-radius:20px;background:#dfe7ed;overflow:hidden}
+.fill{height:100%;background:var(--green);border-radius:20px;width:0}
+.score.time .fill{background:var(--blue)}
+.summary{background:#f5f8fa;border-radius:12px;padding:16px;margin-top:15px}
+.summary-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.summary-row:last-child{border:0}
+footer{text-align:center;padding:28px;color:#8794a1;font-size:11px}
+@media(max-width:760px){.hero,.layout{grid-template-columns:1fr}.instructions{grid-template-columns:1fr}.workers{grid-template-columns:1fr 1fr}.topline{align-items:start;flex-direction:column}}
+@media(max-width:430px){.workers{grid-template-columns:1fr}.results{grid-template-columns:1fr}.panel{padding:19px}}
+</style>
+</head>
+<body>
+<header><div class="brand">⚙ FACTORY CHALLENGE</div><div class="tag">SKILLS • COST • TIME</div></header>
+<main>
+<section id="intro" class="panel">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Production planning simulation</div>
+      <h1>Build the right team.<br>Keep the factory moving.</h1>
+      <p>You are the production manager. Assign six multi-skilled workers to five factory tasks. Every task needs two skills, and every worker can take only one task.</p>
+      <p>Your challenge is to balance <b>total labor cost</b> and <b>total completion time</b>. The cheapest team may not be the fastest one.</p>
+      <div class="actions"><button class="primary" onclick="startGame()">Start challenge →</button></div>
+    </div>
+    <div class="factory-art" aria-label="Factory illustration">🏭</div>
+  </div>
+  <div class="instructions">
+    <div class="instruction"><b>01 / Review</b><span>Compare workers' skill levels and hourly rates.</span></div>
+    <div class="instruction"><b>02 / Assign</b><span>Choose one worker for each task. No worker can be used twice.</span></div>
+    <div class="instruction"><b>03 / Balance</b><span>Submit your team to see separate cost and time scores.</span></div>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="topline"><div><div class="eyebrow">Your assignment board</div><h2>Choose your five workers</h2><p style="margin:5px 0 0">Each task requires both listed skills. A balanced skill set can outperform a single high skill.</p></div><div class="counter">5 TASKS • 6 WORKERS</div></div>
+  <div class="layout">
+    <div class="panel">
+      <h3>Available workers</h3>
+      <div id="workers" class="workers"></div>
+      <p class="note">Skill levels range from 1 (basic) to 5 (expert). Hourly rates are shown in dollars.</p>
+    </div>
+    <div class="panel">
+      <h3>Factory tasks</h3>
+      <div id="tasks" class="task-list"></div>
+      <div id="warning" class="warning hidden"></div>
+      <div class="actions">
+        <button class="primary" onclick="calculate()">Calculate results</button>
+        <button class="secondary" onclick="resetGame()">Reset</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="hidden">
+  <div class="panel">
+    <div class="eyebrow">Challenge complete</div>
+    <h2>Your factory performance</h2>
+    <p>Your scores are independent. A strong cost result does not automatically mean a strong time result.</p>
+    <div class="results">
+      <div class="score"><div class="eyebrow">Cost success</div><div id="costScore" class="number">—</div><div class="track"><div id="costFill" class="fill"></div></div><p id="costDetail"></p></div>
+      <div class="score time"><div class="eyebrow">Time success</div><div id="timeScore" class="number">—</div><div class="track"><div id="timeFill" class="fill"></div></div><p id="timeDetail"></p></div>
+    </div>
+    <div id="feedback" class="summary"></div>
+    <div class="summary"><h3>Assignment summary</h3><div id="assignmentSummary"></div></div>
+    <div class="actions"><button class="primary" onclick="backToBoard()">Review assignments</button><button class="secondary" onclick="resetGame()">Start again</button></div>
+  </div>
+</section>
+</main>
+<footer>FACTORY CHALLENGE • Make decisions, compare trade-offs, discuss your strategy.</footer>
+
+<script>
+const workers = [
+ {name:"Alex",rate:32,skills:{Technical:5,Electrical:2,Coordination:4,Problem:2,Detail:3,Speed:3}},
+ {name:"Maya",rate:29,skills:{Technical:3,Electrical:4,Coordination:3,Problem:4,Detail:2,Speed:3}},
+ {name:"Noah",rate:34,skills:{Technical:4,Electrical:2,Coordination:2,Problem:3,Detail:5,Speed:2}},
+ {name:"Lina",rate:27,skills:{Technical:2,Electrical:3,Coordination:5,Problem:2,Detail:3,Speed:5}},
+ {name:"Omar",rate:36,skills:{Technical:3,Electrical:5,Coordination:2,Problem:4,Detail:2,Speed:2}},
+ {name:"Eva",rate:40,skills:{Technical:4,Electrical:4,Coordination:3,Problem:5,Detail:4,Speed:4}}
+];
+const tasks = [
+ {name:"Oven Assembly",a:"Technical",b:"Coordination",hours:6},
+ {name:"Electrical Installation",a:"Electrical",b:"Problem",hours:5},
+ {name:"Quality Control",a:"Detail",b:"Technical",hours:4},
+ {name:"Material Preparation",a:"Coordination",b:"Speed",hours:5},
+ {name:"Machine Repair",a:"Electrical",b:"Detail",hours:6}
+];
+const labels={Technical:"Technical",Electrical:"Electrical",Coordination:"Coordination",Problem:"Problem Solving",Detail:"Attention to Detail",Speed:"Speed"};
+let assignments = Array(tasks.length).fill("");
+function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
+function renderWorkers(){
+ document.getElementById("workers").innerHTML=workers.map(w=>`
+ <div class="worker"><strong><span>${w.name}</span><span class="rate">$${w.rate}/hr</span></strong>
+ <div class="skills">${Object.entries(w.skills).map(([k,v])=>`<div class="skill"><span>${labels[k]}</span><span class="stars">${stars(v)}</span></div>`).join("")}</div></div>`).join("");
+}
+function renderTasks(){
+ document.getElementById("tasks").innerHTML=tasks.map((t,i)=>`
+ <div class="task"><div class="task-head"><strong>${i+1}. ${t.name}</strong><span class="need">${labels[t.a]} + ${labels[t.b]}</span></div>
+ <small>Base duration: ${t.hours} hours</small>
+ <select id="assign${i}" onchange="updateAssignment(${i},this.value)">
+ <option value="">Select a worker</option>
+ ${workers.map(w=>`<option value="${w.name}" ${assignments[i]===w.name?"selected":""}>${w.name} — $${w.rate}/hr</option>`).join("")}
+ </select></div>`).join("");
+}
+function startGame(){document.getElementById("intro").classList.add("hidden");document.getElementById("game").classList.remove("hidden");renderWorkers();renderTasks();window.scrollTo(0,0)}
+function updateAssignment(i,value){assignments[i]=value;document.getElementById("warning").classList.add("hidden")}
+function resetGame(){assignments=Array(tasks.length).fill("");document.getElementById("result").classList.add("hidden");document.getElementById("game").classList.add("hidden");document.getElementById("intro").classList.remove("hidden");window.scrollTo(0,0)}
+function backToBoard(){document.getElementById("result").classList.add("hidden");document.getElementById("game").classList.remove("hidden");renderTasks();window.scrollTo(0,0)}
+function calculate(){
+ const warning=document.getElementById("warning");
+ if(assignments.some(x=>!x)){warning.textContent="Please assign a worker to every task before calculating.";warning.classList.remove("hidden");return}
+ if(new Set(assignments).size!==assignments.length){warning.textContent="A worker can only be assigned to one task. Please change your selections.";warning.classList.remove("hidden");return}
+ let totalCost=0,totalTime=0,rows=[];
+ tasks.forEach((t,i)=>{
+  const w=workers.find(x=>x.name===assignments[i]);
+  const s1=w.skills[t.a],s2=w.skills[t.b];
+  // Both skills matter: the average is used, with a penalty when either skill is below level 3.
+  const average=(s1+s2)/2;
+  const weakSkill=Math.min(s1,s2);
+  const factor=1 + (3-average)*0.13 + Math.max(0,3-weakSkill)*0.08;
+  const duration=t.hours*Math.max(0.68,factor);
+  const cost=duration*w.rate;
+  totalTime+=duration;totalCost+=cost;
+  rows.push({task:t.name,worker:w.name,duration,cost,s1,s2,a:t.a,b:t.b});
+ });
+ // Targets create a trade-off rather than rewarding only the cheapest or fastest assignment.
+ const costScore=Math.min(100,Math.round(100*760/totalCost));
+ const timeScore=Math.min(100,Math.round(100*25/totalTime));
+ document.getElementById("costScore").textContent=costScore+"%";
+ document.getElementById("timeScore").textContent=timeScore+"%";
+ document.getElementById("costFill").style.width=costScore+"%";
+ document.getElementById("timeFill").style.width=timeScore+"%";
+ document.getElementById("costDetail").textContent=`Estimated labor cost: $${totalCost.toFixed(0)} (target: $760)`;
+ document.getElementById("timeDetail").textContent=`Estimated total task time: ${totalTime.toFixed(1)} hours (target: 25 hours)`;
+ const diff=Math.abs(costScore-timeScore);
+ let message=diff<=8?"Your plan is relatively balanced. Discuss whether this balance is worth the total cost and time.":costScore>timeScore?"Your plan performs better on cost than on time. Would paying more for different skill combinations reduce delays?":"Your plan performs better on time than on cost. Is the faster process worth the extra labor cost?";
+ document.getElementById("feedback").innerHTML=`<b>Manager's note</b><p style="margin:7px 0 0">${message}</p><p style="margin:7px 0 0">Discussion: If you could change only one assignment, which would you reconsider and why?</p>`;
+ document.getElementById("assignmentSummary").innerHTML=rows.map(r=>`<div class="summary-row"><span><b>${r.task}</b><br><span style="color:#657587">${r.worker} · ${labels[r.a]} ${r.s1}/5 · ${labels[r.b]} ${r.s2}/5</span></span><span style="text-align:right">${r.duration.toFixed(1)} h<br>$${r.cost.toFixed(0)}</span></div>`).join("")+`<div class="summary-row"><b>Total</b><b>${totalTime.toFixed(1)} h · $${totalCost.toFixed(0)}</b></div>`;
+ document.getElementById("game").classList.add("hidden");document.getElementById("result").classList.remove("hidden");window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
