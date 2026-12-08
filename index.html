@@ -8,7 +8,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
-  --bg: #cfe0ec;
+  --bg: #a5cce8;
   --surface: rgba(255, 255, 255, 0.95);
   --ink: #1e293b;
   --muted: #64748b;
@@ -480,14 +480,13 @@ const CAMERA_FRUSTUM = 13.8;
 function initScene() {
   const container = document.getElementById("canvas-container");
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xcfe0ec);
+  scene.background = new THREE.Color(0xa5cce8);
 
   const aspect = window.innerWidth / window.innerHeight;
   camera = new THREE.OrthographicCamera(
     -CAMERA_FRUSTUM * aspect, CAMERA_FRUSTUM * aspect,
     CAMERA_FRUSTUM, -CAMERA_FRUSTUM, 0.1, 140
   );
-  // Centers all 5 stations between top and bottom HUD bars
   camera.position.set(18, 19, 20);
   camera.lookAt(-2.6, 0.2, -0.8);
 
@@ -574,10 +573,10 @@ function makeLabelSprite(text) {
 }
 
 function buildFactoryEnvironment() {
-  // Single seamless soft ice-blue floor across the entire viewport
+  // Matte pastel sky-blue floor without specular white glare
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(240, 240),
-    new THREE.MeshStandardMaterial({ color: 0xcfe0ec, roughness: 0.95, metalness: 0.0 })
+    new THREE.MeshLambertMaterial({ color: 0xa5cce8 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
@@ -684,7 +683,6 @@ function buildFactoryEnvironment() {
     addBox(armPivot, 0.28, 0.14, 0.28, 0x334155, 0, 0.64, 1.28);
     robotArms.push(armPivot);
 
-    // Proportionally sized, crisp Station Label above each machine
     const label = makeLabelSprite(st.name);
     label.position.set(0, 3.65, 0);
     g.add(label);
