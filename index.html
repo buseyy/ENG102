@@ -8,13 +8,14 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
-  --bg: #f1f4f7;
-  --surface: rgba(255, 255, 255, 0.94);
-  --ink: #1e293b;
-  --muted: #64748b;
-  --orange: #f26b21;
-  --orange-hover: #d95814;
-  --blue: #2563eb;
+  --bg: #4fc3f7;
+  --surface: rgba(255, 255, 255, 0.96);
+  --ink: #0f172a;
+  --muted: #475569;
+  --amber: #f59e0b;
+  --amber-hover: #d97706;
+  --orange: #ea580c;
+  --blue: #0284c7;
   --green: #16a34a;
   --red: #dc2626;
   --line: #e2e8f0;
@@ -31,11 +32,11 @@ html, body {
 
 /* Top Minimal HUD */
 .hud-top {
-  position: fixed; top: 18px; left: 20px; right: 20px;
+  position: fixed; top: 16px; left: 20px; right: 20px;
   display: flex; align-items: center; justify-content: space-between;
   background: var(--surface); backdrop-filter: blur(10px);
-  border: 1px solid var(--line); border-radius: 14px;
-  padding: 12px 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 14px;
+  padding: 12px 22px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
   z-index: 5; gap: 16px; flex-wrap: wrap;
 }
 .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
@@ -52,29 +53,29 @@ button {
 }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-primary { background: var(--orange); color: #fff; padding: 10px 18px; }
-.btn-primary:hover:not(:disabled) { background: var(--orange-hover); transform: translateY(-1px); }
+.btn-primary:hover:not(:disabled) { background: #c2410c; transform: translateY(-1px); }
 .btn-secondary { background: #e2e8f0; color: var(--ink); padding: 10px 14px; }
 .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
 
 /* Bottom Station Bar */
 .hud-bottom {
-  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
   display: flex; gap: 10px; background: var(--surface);
-  backdrop-filter: blur(10px); border: 1px solid var(--line);
+  backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.7);
   padding: 10px 14px; border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07); z-index: 5;
-  max-width: 95vw; overflow-x: auto;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16); z-index: 5;
+  max-width: 96vw; overflow-x: auto;
 }
 .station-chip {
   display: flex; align-items: center; gap: 10px;
   padding: 8px 14px; border-radius: 10px;
   border: 1.5px solid var(--line); background: #fff;
-  cursor: pointer; transition: 0.15s; min-width: 155px;
+  cursor: pointer; transition: 0.15s; min-width: 165px;
 }
-.station-chip:hover { border-color: var(--orange); }
-.station-chip.staffed { border-color: #bbf7d0; background: #f0fdf4; }
+.station-chip:hover { border-color: var(--amber); }
+.station-chip.staffed { border-color: #86efac; background: #f0fdf4; }
 .station-chip.broken { border-color: var(--red); background: #fef2f2; animation: pulse 1s infinite; }
-.chip-dot { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0; }
+.chip-dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
 .station-chip.staffed .chip-dot { background: var(--green); }
 .station-chip.broken .chip-dot { background: var(--red); }
 .chip-info { text-align: left; }
@@ -85,62 +86,80 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Top Guide Pill */
 .toast-guide {
-  position: fixed; top: 88px; left: 50%; transform: translateX(-50%);
-  background: #1e293b; color: #fff; padding: 8px 18px;
+  position: fixed; top: 84px; left: 50%; transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.88); color: #fff; padding: 8px 18px;
   border-radius: 20px; font-size: 12px; font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12); z-index: 4; pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.18); z-index: 4; pointer-events: none;
 }
 
 /* Modals */
 .overlay {
-  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(3px); display: none; align-items: center;
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px); display: none; align-items: center;
   justify-content: center; padding: 16px; z-index: 20;
 }
 .overlay.show { display: flex; }
 .modal {
-  background: #fff; width: min(680px, 100%); max-height: 90vh;
+  background: #fff; width: min(740px, 100%); max-height: 92vh;
   overflow-y: auto; border-radius: 16px; padding: 24px;
-  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
 }
 .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
 .modal-header h2 { margin: 0; font-size: 20px; }
 .modal-header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .close-btn { background: #f1f5f9; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; color: var(--ink); }
 
+.req-badges { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.req-badge {
+  background: #e0f2fe; color: var(--blue); border: 1px solid #bae6fd;
+  padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+}
+
 .worker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .worker-card {
   border: 1.5px solid var(--line); border-radius: 12px; padding: 12px;
   background: #fff; text-align: left; display: flex; flex-direction: column; gap: 8px;
 }
-.worker-card:hover:not(:disabled) { border-color: var(--orange); background: #fffaf5; }
+.worker-card:hover:not(:disabled) { border-color: var(--amber); background: #fffbeb; }
 .worker-card.selected { border-color: var(--orange); background: #fff7ed; }
 .worker-card:disabled { opacity: 0.4; }
 .w-head { display: flex; justify-content: space-between; align-items: center; }
 .w-name { font-weight: 800; font-size: 14px; }
-.w-cost { font-weight: 800; font-size: 13px; color: var(--orange); background: #ffedd5; padding: 3px 8px; border-radius: 6px; }
-.w-skills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.w-cost { font-weight: 800; font-size: 12px; color: #b45309; background: #fef3c7; padding: 3px 8px; border-radius: 6px; }
+.w-skills { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .w-skill {
   background: #f8fafc; border-radius: 6px; padding: 5px 2px;
   text-align: center; font-size: 9px; color: var(--muted);
 }
-.w-skill.highlight { background: #eff6ff; color: var(--blue); font-weight: 700; border: 1px solid #bfdbfe; }
-.w-skill b { display: block; font-size: 12px; color: var(--ink); margin-top: 2px; }
-.w-note { font-size: 11px; color: var(--muted); }
+.w-skill.highlight { background: #e0f2fe; color: var(--blue); font-weight: 700; border: 1.5px solid #7dd3fc; }
+.w-skill b { display: block; font-size: 11px; color: var(--ink); margin-top: 2px; }
+.w-status { font-size: 11px; color: var(--muted); }
 
 .event-choices { display: grid; gap: 10px; margin-top: 16px; }
 .choice-btn {
   display: flex; justify-content: space-between; align-items: center;
   padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 11px;
-  background: #fff; text-align: left;
+  background: #fff; text-align: left; gap: 12px;
 }
 .choice-btn:hover { border-color: var(--orange); background: #fffaf5; }
 .choice-btn strong { display: block; font-size: 14px; color: var(--ink); }
 .choice-btn small { font-size: 12px; color: var(--muted); }
-.choice-badge { font-weight: 800; font-size: 13px; color: var(--orange); }
+.choice-badge { font-weight: 800; font-size: 13px; color: var(--orange); white-space: nowrap; }
 
 /* Comparative Result Screen */
-.compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+.score-bars {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;
+}
+.score-box {
+  background: #f8fafc; border: 1.5px solid var(--line); border-radius: 12px; padding: 14px;
+}
+.score-box-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.score-box-top span { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.score-box-top strong { font-size: 24px; font-weight: 800; color: var(--ink); }
+.bar-track { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+
+.compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
 .compare-card {
   border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; background: #f8fafc;
 }
@@ -150,8 +169,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .compare-metric { font-size: 13px; margin-top: 6px; display: flex; justify-content: space-between; }
 .summary-box { background: #f1f5f9; padding: 14px; border-radius: 10px; font-size: 13px; line-height: 1.7; }
 
-@media (max-width: 640px) {
-  .worker-grid, .compare-grid { grid-template-columns: 1fr; }
+@media (max-width: 680px) {
+  .worker-grid, .compare-grid, .score-bars { grid-template-columns: 1fr; }
   .hud-stats { gap: 14px; }
 }
 </style>
@@ -174,7 +193,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   </div>
 </header>
 
-<div class="toast-guide" id="guideBanner">Click any machine on the factory floor or a station below to assign a worker.</div>
+<div class="toast-guide" id="guideBanner">Click any yellow machine on the line or a station below to assign an operator.</div>
 
 <!-- Bottom Station Bar -->
 <div class="hud-bottom" id="stationBar"></div>
@@ -185,7 +204,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     <div class="modal-header">
       <div>
         <h2 id="wModalTitle">Assign Station Operator</h2>
-        <p id="wModalDesc">Higher skill levels speed up processing at this station, but cost more per hour.</p>
+        <p id="wModalDesc">Evaluate the two highlighted station skills against each operator's hourly wage.</p>
+        <div class="req-badges" id="wReqBadges"></div>
       </div>
       <button class="close-btn" onclick="closeModal('workerModal')">×</button>
     </div>
@@ -216,9 +236,10 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     <div class="modal-header">
       <div>
         <h2>📊 Production Complete — Performance Benchmark</h2>
-        <p>All 10 ovens have been manufactured. Compare your cost and time efficiency below:</p>
+        <p>All 10 ovens have been manufactured. See your cost and time efficiency ratings below:</p>
       </div>
     </div>
+    <div class="score-bars" id="scoreBars"></div>
     <div class="compare-grid" id="compareGrid"></div>
     <div class="summary-box" id="resultSummary"></div>
     <div style="display:flex; justify-content:flex-end; margin-top:18px;">
@@ -229,23 +250,118 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 <script>
 /* ---------------- DATA ---------------- */
+const SKILL_NAMES = ["Cutting", "Forming", "Assembly", "Electrical", "Testing", "Packaging"];
+
+// S-Curved Factory Line Stations (matching isometric reference layout)
 const STATIONS = [
-  { id: 0, name: "1. Cutting",   short: "Cutting",   x: -11,  desc: "Flat steel sheets are precision-cut into oven panels." },
-  { id: 1, name: "2. Assembly",  short: "Assembly",  x: -5.5, desc: "Cut panels are bent and assembled into the oven chassis." },
-  { id: 2, name: "3. Electrical",short: "Electrical",x: 0,    desc: "Heating elements, wiring, and control knobs are installed." },
-  { id: 3, name: "4. Testing",   short: "Testing",   x: 5.5,  desc: "Thermal output and electrical safety tests are performed." },
-  { id: 4, name: "5. Packaging", short: "Packaging", x: 11,   desc: "Approved ovens are boxed and sealed for shipping." }
+  { id: 0, name: "1. Cutting",    short: "Cutting",    skills: [0, 1], pos: { x: -10, z: -6.5 }, workerPos: { x: -11.4, z: -4.9 }, desc: "Flat steel sheets are precision-cut into oven panels." },
+  { id: 1, name: "2. Assembly",   short: "Assembly",   skills: [1, 2], pos: { x: -1.5, z: -6.5 }, workerPos: { x: -2.9, z: -4.9 }, desc: "Cut panels are bent and assembled into the oven chassis." },
+  { id: 2, name: "3. Electrical", short: "Electrical", skills: [3, 2], pos: { x: 2.0, z: 0.0 },  workerPos: { x: 0.5, z: 1.6 },   desc: "Heating elements, wiring, and control knobs are installed." },
+  { id: 3, name: "4. Testing",    short: "Testing",    skills: [4, 3], pos: { x: -4.5, z: 6.5 }, workerPos: { x: -5.9, z: 8.1 },  desc: "Thermal output and electrical safety tests are performed." },
+  { id: 4, name: "5. Packaging",  short: "Packaging",  skills: [5, 2], pos: { x: 4.5, z: 6.5 },  workerPos: { x: 3.1, z: 8.1 },   desc: "Approved ovens are boxed and sealed for shipping." }
 ];
 
+// 7 Workers: Higher proficiency = noticeably higher hourly salary; no pre-calculated averages shown
 const WORKERS = [
-  { id: 0, name: "Alex Morgan",  salary: 28, skills: [5, 3, 2, 2, 2] },
-  { id: 1, name: "Maya Chen",    salary: 32, skills: [2, 5, 3, 2, 2] },
-  { id: 2, name: "Noah Wilson",  salary: 35, skills: [2, 3, 5, 4, 2] },
-  { id: 3, name: "Lina Patel",   salary: 34, skills: [2, 2, 4, 5, 3] },
-  { id: 4, name: "Ethan Brooks", salary: 26, skills: [2, 2, 2, 3, 5] },
-  { id: 5, name: "Zoe Kim",      salary: 24, skills: [4, 4, 2, 2, 3] },
-  { id: 6, name: "Leo Garcia",   salary: 22, skills: [3, 3, 3, 3, 3] }
+  { id: 0, name: "Alex Morgan",  salary: 36, skills: [5, 3, 2, 1, 2, 2], shirt: 0x0284c7, hair: 0x1e293b },
+  { id: 1, name: "Maya Chen",    salary: 39, skills: [2, 4, 5, 3, 2, 2], shirt: 0x0369a1, hair: 0x0f172a },
+  { id: 2, name: "Noah Wilson",  salary: 40, skills: [2, 3, 4, 5, 3, 2], shirt: 0x1d4ed8, hair: 0x78350f },
+  { id: 3, name: "Lina Patel",   salary: 38, skills: [2, 2, 3, 4, 5, 2], shirt: 0x1e40af, hair: 0x1e293b },
+  { id: 4, name: "Ethan Brooks", salary: 34, skills: [2, 2, 3, 2, 3, 5], shirt: 0x0f766e, hair: 0x92400e },
+  { id: 5, name: "Zoe Kim",      salary: 26, skills: [4, 3, 3, 2, 2, 3], shirt: 0x2563eb, hair: 0x0f172a },
+  { id: 6, name: "Leo Garcia",   salary: 19, skills: [2, 3, 2, 3, 2, 3], shirt: 0x334155, hair: 0x451a03 }
 ];
+
+// Distinct fault scenarios with different costs and delays
+const FAULT_TYPES = [
+  {
+    title: "Optical Sensor Calibration Drift",
+    desc: "Alignment sensors drifted out of tolerance at",
+    options: [
+      { title: "Vendor Remote Laser Calibration", sub: "Instant remote calibration by equipment supplier.", cost: 130, delay: 1.5 },
+      { title: "Manual Gauge Alignment", sub: "In-house technician recalibrates with test jigs.", cost: 55, delay: 4.5 },
+      { title: "Reduced-Speed Cautious Run", sub: "Continue slowly without full sensor reset.", cost: 15, delay: 8.5 }
+    ]
+  },
+  {
+    title: "Drive Servo Overheating",
+    desc: "Thermal overload tripped the main actuator motor at",
+    options: [
+      { title: "Hot-Swap Spare Servo Unit", sub: "Install pre-assembled spare motor immediately.", cost: 185, delay: 2.0 },
+      { title: "Active Cool-Down & Lubrication", sub: "Cool housing and service drive bearings.", cost: 65, delay: 5.5 },
+      { title: "Passive Ambient Cooling", sub: "Halt station until motor temperature drops.", cost: 20, delay: 10.0 }
+    ]
+  },
+  {
+    title: "Pneumatic Actuator Pressure Drop",
+    desc: "Air line pressure loss caused a mechanical clamp jam at",
+    options: [
+      { title: "Replace Pneumatic Valve Block", sub: "Priority replacement with zero rework.", cost: 155, delay: 1.8 },
+      { title: "Purge Moisture & Reseat Seals", sub: "Drain compressor line and tighten fittings.", cost: 60, delay: 5.0 },
+      { title: "Manual Cycle Release", sub: "Operator manually releases clamps each cycle.", cost: 25, delay: 9.0 }
+    ]
+  }
+];
+
+// Continuous S-Curve Waypoints for the Conveyor Path
+const PATH_WAYPOINTS = [
+  { x: -15.5, z: -6.5 }, // Start Pallet
+  { x: -10.0, z: -6.5 }, // Station 0: Cutting
+  { x: -1.5,  z: -6.5 }, // Station 1: Assembly
+  { x: 6.5,   z: -6.5 }, // Top-right bend
+  { x: 6.5,   z: 0.0  }, // Middle right
+  { x: 2.0,   z: 0.0  }, // Station 2: Electrical
+  { x: -8.5,  z: 0.0  }, // Middle-left bend
+  { x: -8.5,  z: 6.5  }, // Bottom-left bend
+  { x: -4.5,  z: 6.5  }, // Station 3: Testing
+  { x: 4.5,   z: 6.5  }, // Station 4: Packaging
+  { x: 11.5,  z: 6.5  }  // End Shipping Pallet
+];
+
+// Precompute cumulative distances along waypoints
+const PATH_SEGMENTS = [];
+let TOTAL_PATH_LENGTH = 0;
+for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
+  const a = PATH_WAYPOINTS[i];
+  const b = PATH_WAYPOINTS[i + 1];
+  const len = Math.hypot(b.x - a.x, b.z - a.z);
+  PATH_SEGMENTS.push({ a, b, len, startDist: TOTAL_PATH_LENGTH, endDist: TOTAL_PATH_LENGTH + len });
+  TOTAL_PATH_LENGTH += len;
+}
+
+function getDistanceAtPoint(targetX, targetZ) {
+  let bestDist = 0;
+  let minD = Infinity;
+  for (const seg of PATH_SEGMENTS) {
+    const midX = (seg.a.x + seg.b.x) / 2;
+    const midZ = (seg.a.z + seg.b.z) / 2;
+    const d = Math.hypot(targetX - midX, targetZ - midZ);
+    if (d < minD) {
+      minD = d;
+      const t = Math.hypot(targetX - seg.a.x, targetZ - seg.a.z);
+      bestDist = seg.startDist + Math.min(t, seg.len);
+    }
+  }
+  return bestDist;
+}
+
+const STATION_DISTANCES = STATIONS.map(st => getDistanceAtPoint(st.pos.x, st.pos.z));
+
+function getPositionAtDistance(dist) {
+  const clamped = Math.max(0, Math.min(dist, TOTAL_PATH_LENGTH));
+  for (const seg of PATH_SEGMENTS) {
+    if (clamped <= seg.endDist) {
+      const ratio = (clamped - seg.startDist) / seg.len;
+      return {
+        x: seg.a.x + (seg.b.x - seg.a.x) * ratio,
+        z: seg.a.z + (seg.b.z - seg.a.z) * ratio,
+        angle: Math.atan2(seg.b.x - seg.a.x, seg.b.z - seg.a.z)
+      };
+    }
+  }
+  const last = PATH_WAYPOINTS[PATH_WAYPOINTS.length - 1];
+  return { x: last.x, z: last.z, angle: Math.PI / 2 };
+}
 
 let assignments = [null, null, null, null, null];
 let activeStationModal = 0;
@@ -261,18 +377,24 @@ let state = {
   repairCost: 0,
   downtimeMinutes: 0,
   breakdownsTriggered: 0,
-  brokenStation: -1
+  brokenStation: -1,
+  lastBreakdownUnit: -2
 };
 
 let activeProduct = {
   mesh: null,
-  x: -15.5,
+  dist: 0,
   stageTransformed: -1,
   processingTimer: 0,
   isProcessing: false
 };
 
-/* ---------------- THREE.JS ISOMETRIC SCENE ---------------- */
+function getStationRating(worker, stationIdx) {
+  const [s1, s2] = STATIONS[stationIdx].skills;
+  return (worker.skills[s1] + worker.skills[s2]) / 2;
+}
+
+/* ---------------- THREE.JS ISOMETRIC FACTORY SCENE ---------------- */
 let scene, camera, renderer, raycaster, mouse;
 let machineGroups = [];
 let signalLights = [];
@@ -284,16 +406,16 @@ let clock = new THREE.Clock();
 function initScene() {
   const container = document.getElementById("canvas-container");
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf1f4f7);
+  scene.background = new THREE.Color(0x4fc3f7);
 
   const aspect = window.innerWidth / window.innerHeight;
-  const frustum = 14.2;
+  const frustum = 15.2;
   camera = new THREE.OrthographicCamera(
     -frustum * aspect, frustum * aspect,
-    frustum, -frustum, 0.1, 100
+    frustum, -frustum, 0.1, 120
   );
-  camera.position.set(18, 19, 20);
-  camera.lookAt(0, 0.5, 0);
+  camera.position.set(20, 21, 22);
+  camera.lookAt(-1.5, 0.5, 0.2);
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -305,17 +427,17 @@ function initScene() {
   raycaster = new THREE.Raycaster();
   mouse = new THREE.Vector2();
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xdbeafe, 1.35);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x0284c7, 1.25);
   scene.add(hemi);
 
-  const dir = new THREE.DirectionalLight(0xffffff, 0.85);
-  dir.position.set(12, 24, 14);
+  const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+  dir.position.set(14, 28, 16);
   dir.castShadow = true;
   dir.shadow.mapSize.set(2048, 2048);
-  dir.shadow.camera.left = -20;
-  dir.shadow.camera.right = 20;
-  dir.shadow.camera.top = 20;
-  dir.shadow.camera.bottom = -20;
+  dir.shadow.camera.left = -24;
+  dir.shadow.camera.right = 24;
+  dir.shadow.camera.top = 24;
+  dir.shadow.camera.bottom = -24;
   scene.add(dir);
 
   buildFactoryEnvironment();
@@ -326,9 +448,9 @@ function initScene() {
   animate();
 }
 
-function addBox(parent, w, h, d, color, x, y, z, rough = 0.6) {
+function addBox(parent, w, h, d, color, x, y, z, rough = 0.55, metal = 0.15) {
   const geo = new THREE.BoxGeometry(w, h, d);
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.1 });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
@@ -339,7 +461,7 @@ function addBox(parent, w, h, d, color, x, y, z, rough = 0.6) {
 
 function addCyl(parent, r, h, color, x, y, z, rx = 0, rz = 0) {
   const geo = new THREE.CylinderGeometry(r, r, h, 20);
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.2 });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.25 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(x, y, z);
   mesh.rotation.set(rx, 0, rz);
@@ -353,14 +475,17 @@ function makeLabelSprite(text) {
   const canvas = document.createElement("canvas");
   canvas.width = 512; canvas.height = 128;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#1e293b";
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
   ctx.beginPath();
-  ctx.roundRect(40, 20, 432, 88, 20);
+  ctx.roundRect(36, 18, 440, 92, 18);
   ctx.fill();
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 6;
+  ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 40px Inter, Arial, sans-serif";
+  ctx.font = "bold 38px Inter, Arial, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(text, 256, 78);
+  ctx.fillText(text, 256, 77);
 
   const tex = new THREE.CanvasTexture(canvas);
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
@@ -370,116 +495,230 @@ function makeLabelSprite(text) {
 }
 
 function buildFactoryEnvironment() {
-  // Light Isometric Factory Floor & Grid
+  // Clean Sky-Blue Isometric Floor (matching reference image)
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(42, 24),
-    new THREE.MeshStandardMaterial({ color: 0xe6ebf0, roughness: 0.9 })
+    new THREE.PlaneGeometry(52, 42),
+    new THREE.MeshStandardMaterial({ color: 0x4fc3f7, roughness: 0.85 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  const grid = new THREE.GridHelper(40, 40, 0xcbd5e1, 0xd8e0e8);
+  // Subtle Isometric Floor Grid
+  const grid = new THREE.GridHelper(44, 44, 0x29b6f6, 0x38bdf8);
   grid.position.y = 0.01;
   scene.add(grid);
 
-  // Main Conveyor Belt (Left to Right)
-  const beltZ = 0.85;
-  addBox(scene, 33, 0.22, 1.5, 0x334155, 0, 0.85, beltZ);
-  addBox(scene, 32.8, 0.06, 1.25, 0x1e293b, 0, 0.98, beltZ);
+  // Build S-Curved Conveyor Belt along PATH_WAYPOINTS
+  for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
+    const a = PATH_WAYPOINTS[i];
+    const b = PATH_WAYPOINTS[i + 1];
+    const len = Math.hypot(b.x - a.x, b.z - a.z);
+    const midX = (a.x + b.x) / 2;
+    const midZ = (a.z + b.z) / 2;
+    const isHorizontal = Math.abs(b.x - a.x) > Math.abs(b.z - a.z);
 
-  for (let x = -16; x <= 16; x += 0.8) {
-    const roller = addCyl(scene, 0.08, 1.32, 0x94a3b8, x, 0.86, beltZ, Math.PI / 2);
-    conveyorRollers.push(roller);
-  }
-  for (let x = -15; x <= 15; x += 3) {
-    addBox(scene, 0.14, 0.8, 0.14, 0x64748b, x, 0.4, beltZ - 0.55);
-    addBox(scene, 0.14, 0.8, 0.14, 0x64748b, x, 0.4, beltZ + 0.55);
+    // Dark Charcoal Belt Frame & Surface
+    const w = isHorizontal ? len + 1.4 : 1.45;
+    const d = isHorizontal ? 1.45 : len + 1.4;
+    addBox(scene, w, 0.24, d, 0x334155, midX, 0.82, midZ, 0.5, 0.4);
+    addBox(scene, isHorizontal ? len + 1.2 : 1.18, 0.06, isHorizontal ? 1.18 : len + 1.2, 0x1e293b, midX, 0.96, midZ, 0.8);
+
+    // White Roller Transfer Sections between stations (matching reference image)
+    const steps = Math.floor(len / 0.85);
+    for (let s = 1; s < steps; s++) {
+      const rx = a.x + ((b.x - a.x) * s) / steps;
+      const rz = a.z + ((b.z - a.z) * s) / steps;
+      const isTransferZone = (i === 0 && s > 3) || (i === 5 && s > 4) || (i === 8 && s > 3);
+      const rollerColor = isTransferZone ? 0xf8fafc : 0x64748b;
+      const roller = addCyl(
+        scene, 0.075, 1.24, rollerColor,
+        rx, 0.96, rz,
+        isHorizontal ? Math.PI / 2 : 0,
+        isHorizontal ? 0 : Math.PI / 2
+      );
+      conveyorRollers.push(roller);
+    }
+
+    // Conveyor Support Legs
+    const legCount = Math.max(2, Math.floor(len / 3.5));
+    for (let l = 0; l <= legCount; l++) {
+      const lx = a.x + ((b.x - a.x) * l) / legCount;
+      const lz = a.z + ((b.z - a.z) * l) / legCount;
+      addBox(scene, 0.14, 0.78, 0.14, 0x475569, lx - 0.5, 0.39, lz - 0.5);
+      addBox(scene, 0.14, 0.78, 0.14, 0x475569, lx + 0.5, 0.39, lz + 0.5);
+    }
   }
 
-  // Raw Material Pallet (Left) & Shipping Pallet (Right)
-  addBox(scene, 2.2, 0.16, 2.0, 0xd97706, -15.8, 0.08, beltZ);
+  // Raw Material Pallet & Hand Pallet Jack (Top-Left, matching reference)
+  addBox(scene, 2.1, 0.16, 1.9, 0xd97706, -16.2, 0.08, -6.5);
   for (let i = 0; i < 4; i++) {
-    addBox(scene, 1.5, 0.08, 1.2, 0x94a3b8, -15.8, 0.22 + i * 0.11, beltZ);
+    addBox(scene, 1.45, 0.08, 1.15, 0x94a3b8, -16.2, 0.22 + i * 0.11, -6.5, 0.4, 0.4);
   }
-  addBox(scene, 2.4, 0.16, 2.2, 0xd97706, 15.8, 0.08, beltZ);
+  // Red Pallet Jack frame
+  addBox(scene, 0.25, 1.35, 0.85, 0xdc2626, -17.3, 0.75, -6.5);
 
-  // 5 Production Stations (White Cabinets + Orange Robotic Arms + Signal Towers)
+  // Shipping Pallets & Yellow Forklift (Bottom-Right, matching reference)
+  addBox(scene, 2.3, 0.18, 2.1, 0xd97706, 12.2, 0.09, 6.5);
+  addBox(scene, 1.25, 1.15, 1.1, 0xd4a373, 12.2, 0.75, 6.5);
+  addBox(scene, 2.2, 0.18, 2.0, 0xd97706, 9.5, 0.09, 10.2);
+  addBox(scene, 1.1, 1.0, 1.0, 0xd4a373, 9.2, 0.68, 10.2);
+  addBox(scene, 0.9, 0.85, 0.9, 0xe0b179, 9.9, 0.6, 10.0);
+
+  // Mini Yellow Industrial Forklift at bottom right
+  const fl = new THREE.Group();
+  fl.position.set(14.5, 0, 9.5);
+  fl.rotation.y = -Math.PI / 2;
+  scene.add(fl);
+  addBox(fl, 1.3, 0.85, 1.9, 0xf59e0b, 0, 0.65, 0);
+  addBox(fl, 1.15, 1.15, 1.2, 0x1e293b, 0, 1.55, -0.1, 0.6); // Roll cage
+  addBox(fl, 0.14, 2.2, 0.14, 0x334155, -0.45, 1.15, 1.1); // Mast
+  addBox(fl, 0.14, 2.2, 0.14, 0x334155,  0.45, 1.15, 1.1);
+  addBox(fl, 0.12, 0.08, 1.1, 0x475569, -0.4, 0.25, 1.65); // Forks
+  addBox(fl, 0.12, 0.08, 1.1, 0x475569,  0.4, 0.25, 1.65);
+  addBox(fl, 1.05, 0.95, 0.95, 0xd4a373, 0, 0.78, 1.65); // Pallet box on forks
+  for (const wx of [-0.68, 0.68]) for (const wz of [-0.6, 0.6]) {
+    addCyl(fl, 0.28, 0.22, 0x0f172a, wx, 0.28, wz, 0, Math.PI / 2);
+  }
+
+  // 5 Industrial Yellow & Red Production Stations
   STATIONS.forEach((st, idx) => {
     const g = new THREE.Group();
-    g.position.set(st.x, 0, -1.35);
+    g.position.set(st.pos.x, 0, st.pos.z - 1.85);
     g.userData.stationIndex = idx;
     scene.add(g);
     machineGroups.push(g);
 
-    // White Industrial Cabinet
-    addBox(g, 2.4, 2.2, 1.9, 0xf8fafc, 0, 1.1, 0, 0.35);
-    addBox(g, 2.46, 0.25, 1.96, 0xcbd5e1, 0, 0.12, 0);
-    addBox(g, 1.4, 1.1, 0.1, 0x334155, 0, 1.25, 0.92);
+    // Industrial Yellow Housing + Red Base/Accents (matching reference image)
+    addBox(g, 2.35, 2.05, 1.75, 0xfbbf24, 0, 1.08, 0, 0.4, 0.25);
+    addBox(g, 2.42, 0.24, 1.82, 0xdc2626, 0, 0.12, 0); // Red base plinth
+    addBox(g, 1.35, 0.95, 0.1, 0x1e293b, 0, 1.15, 0.85); // Processing window
 
-    // Control Console
-    addBox(g, 0.65, 1.15, 0.55, 0xf1f5f9, -1.45, 0.58, 1.1);
-    addBox(g, 0.5, 0.35, 0.08, 0x0ea5e9, -1.45, 1.05, 1.36);
+    // Overhead Blue Monitor Screen (matching center station in reference)
+    addBox(g, 1.25, 0.72, 0.12, 0xf8fafc, 0, 2.55, 0);
+    addBox(g, 1.1, 0.56, 0.14, 0x0284c7, 0, 2.55, 0.01);
 
-    // Signal Light Tower
-    addCyl(g, 0.04, 0.65, 0x475569, 0.95, 2.45, 0.7);
+    // Signal Tower
+    addCyl(g, 0.04, 0.55, 0x334155, 0.92, 2.35, 0.65);
     const lightMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.4
+      color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.45
     });
-    const lightMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 16), lightMat);
-    lightMesh.position.set(0.95, 2.75, 0.7);
+    const lightMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.28, 16), lightMat);
+    lightMesh.position.set(0.92, 2.62, 0.65);
     g.add(lightMesh);
     signalLights.push(lightMesh);
 
-    // Orange Articulated Robotic Arm on top/side
+    // Yellow & Red Articulated Robotic Arm
     const armPivot = new THREE.Group();
-    armPivot.position.set(0, 2.2, 0.4);
+    armPivot.position.set(-0.6, 2.1, 0.35);
     g.add(armPivot);
-    addCyl(armPivot, 0.26, 0.25, 0xf26b21, 0, 0.12, 0);
-    const upperArm = addBox(armPivot, 0.22, 1.0, 0.22, 0xf26b21, 0, 0.6, 0.25);
+    addCyl(armPivot, 0.26, 0.25, 0xdc2626, 0, 0.12, 0);
+    const upperArm = addBox(armPivot, 0.22, 1.0, 0.22, 0xf59e0b, 0, 0.58, 0.24);
     upperArm.rotation.x = 0.45;
-    const foreArm = addBox(armPivot, 0.18, 0.95, 0.18, 0xf97316, 0, 0.85, 0.85);
+    const foreArm = addBox(armPivot, 0.18, 0.92, 0.18, 0xfbbf24, 0, 0.84, 0.84);
     foreArm.rotation.x = 1.15;
-    addBox(armPivot, 0.28, 0.12, 0.28, 0x334155, 0, 0.65, 1.3);
+    addBox(armPivot, 0.28, 0.14, 0.28, 0x1e293b, 0, 0.64, 1.28);
     robotArms.push(armPivot);
 
-    // Floating Station Label
+    // Station Label
     const label = makeLabelSprite(st.name);
     label.position.set(0, 3.65, 0);
     g.add(label);
 
     // Worker Figure (Hidden until assigned)
-    const worker = createWorkerFigure();
-    worker.position.set(st.x - 1.45, 0, 0.45);
-    worker.visible = false;
-    scene.add(worker);
-    workerMeshes.push(worker);
+    const workerObj = createWorkerFigure(0x0284c7, 0x1e293b);
+    workerObj.group.position.set(st.workerPos.x, 0, st.workerPos.z);
+    workerObj.group.rotation.y = Math.PI; // Facing the conveyor & machine
+    workerObj.group.visible = false;
+    scene.add(workerObj.group);
+    workerMeshes.push(workerObj);
   });
 }
 
-function createWorkerFigure() {
+function createWorkerFigure(shirtColor, hairColor) {
   const g = new THREE.Group();
-  // Blue coveralls + high-vis orange safety vest + orange helmet (matching reference image)
-  addBox(g, 0.2, 0.65, 0.22, 0x1d4ed8, -0.13, 0.33, 0);
-  addBox(g, 0.2, 0.65, 0.22, 0x1d4ed8,  0.13, 0.33, 0);
-  addBox(g, 0.52, 0.72, 0.32, 0x1e40af, 0, 1.02, 0);
-  addBox(g, 0.54, 0.58, 0.34, 0xf26b21, 0, 1.05, 0); // Orange safety vest
-  addBox(g, 0.55, 0.08, 0.35, 0xf8fafc, 0, 0.95, 0); // Reflective stripe
-  addBox(g, 0.15, 0.58, 0.16, 0x1d4ed8, -0.35, 1.02, 0.1);
-  addBox(g, 0.15, 0.58, 0.16, 0x1d4ed8,  0.35, 1.02, 0.1);
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.21, 16, 16),
-    new THREE.MeshStandardMaterial({ color: 0xf1c27d })
-  );
-  head.position.set(0, 1.62, 0);
+  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.65 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.75 });
+  const bootMat  = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+  const skinMat  = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
+  const vestMat  = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.6 });
+  const stripeMat= new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfef08a, emissiveIntensity: 0.15 });
+  const hairMat  = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.8 });
+
+  // Safety Boots & Blue Coverall Trousers
+  for (const side of [-1, 1]) {
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.14, 0.28), bootMat);
+    boot.position.set(side * 0.13, 0.07, 0.04);
+    boot.castShadow = true;
+    g.add(boot);
+
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.6, 0.2), pantsMat);
+    leg.position.set(side * 0.13, 0.43, 0);
+    leg.castShadow = true;
+    g.add(leg);
+  }
+
+  // Torso + High-Vis Safety Vest
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.72, 0.3), shirtMat);
+  torso.position.set(0, 1.06, 0);
+  torso.castShadow = true;
+  g.add(torso);
+
+  const vest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.6, 0.33), vestMat);
+  vest.position.set(0, 1.08, 0);
+  vest.castShadow = true;
+  g.add(vest);
+
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.07, 0.35), stripeMat);
+  stripe.position.set(0, 0.96, 0);
+  g.add(stripe);
+
+  // Articulated Arms
+  const leftArmPivot = new THREE.Group();
+  leftArmPivot.position.set(-0.34, 1.34, 0);
+  const lSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.34, 0.16), shirtMat);
+  lSleeve.position.set(0, -0.15, 0);
+  const lForearm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.26, 0.14), skinMat);
+  lForearm.position.set(0, -0.42, 0.06);
+  lForearm.rotation.x = -0.35;
+  leftArmPivot.add(lSleeve, lForearm);
+  g.add(leftArmPivot);
+
+  const rightArmPivot = new THREE.Group();
+  rightArmPivot.position.set(0.34, 1.34, 0);
+  const rSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.34, 0.16), shirtMat);
+  rSleeve.position.set(0, -0.15, 0);
+  const rForearm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.26, 0.14), skinMat);
+  rForearm.position.set(0, -0.42, 0.06);
+  rForearm.rotation.x = -0.35;
+  rightArmPivot.add(rSleeve, rForearm);
+  g.add(rightArmPivot);
+
+  // Head, Eyes, Hair & Yellow Safety Helmet
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 18), skinMat);
+  head.position.set(0, 1.66, 0);
+  head.castShadow = true;
   g.add(head);
+
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat);
+    eye.position.set(side * 0.07, 1.67, 0.19);
+    g.add(eye);
+  }
+
+  const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.16), hairMat);
+  backHair.position.set(0, 1.64, -0.13);
+  g.add(backHair);
+
   const helmet = new THREE.Mesh(
-    new THREE.SphereGeometry(0.24, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0xf26b21 })
+    new THREE.SphereGeometry(0.235, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 })
   );
-  helmet.position.set(0, 1.68, 0);
+  helmet.position.set(0, 1.72, 0);
   g.add(helmet);
-  return g;
+
+  return { group: g, shirtMat, hairMat, leftArm: leftArmPivot, rightArm: rightArmPivot };
 }
 
 /* ---------------- PRODUCT VISUAL STAGES ---------------- */
@@ -490,69 +729,68 @@ function buildProductMesh(stage) {
   const glassColor = 0x0f172a;
 
   if (stage === -1) {
-    // Stage -1: Raw Flat Steel Sheet entering the line
-    addBox(g, 1.45, 0.08, 1.05, steelColor, 0, 0.05, 0, 0.4);
+    // Raw Flat Steel Sheet
+    addBox(g, 1.35, 0.08, 0.95, steelColor, 0, 0.05, 0, 0.4, 0.5);
   } else if (stage === 0) {
-    // Stage 0 (After Cutting): Precision-cut oven panels stacked cleanly
-    addBox(g, 1.25, 0.07, 0.9, 0xcbd5e1, 0, 0.04, 0, 0.3);
-    addBox(g, 1.15, 0.07, 0.85, 0x94a3b8, 0.04, 0.12, 0, 0.3);
-    addBox(g, 0.95, 0.06, 0.75, 0xe2e8f0, -0.04, 0.19, 0, 0.3);
+    // After Cutting: Precision-cut oven panels stacked cleanly
+    addBox(g, 1.15, 0.07, 0.85, 0xcbd5e1, 0, 0.04, 0, 0.3, 0.5);
+    addBox(g, 1.05, 0.07, 0.8, 0x94a3b8, 0.04, 0.12, 0, 0.3, 0.5);
+    addBox(g, 0.88, 0.06, 0.7, 0xf8fafc, -0.04, 0.19, 0, 0.3, 0.5);
   } else if (stage === 1) {
-    // Stage 1 (After Assembly): Formed Oven Body + Glass Door + Handle
-    addBox(g, 1.15, 1.15, 0.95, 0xe2e8f0, 0, 0.58, 0, 0.35);
-    addBox(g, 0.95, 0.78, 0.06, glassColor, 0, 0.5, 0.48, 0.2);
-    addBox(g, 0.75, 0.05, 0.08, 0x64748b, 0, 0.82, 0.53); // Door handle
-    addBox(g, 1.15, 0.22, 0.06, darkColor, 0, 1.04, 0.48); // Top control panel
+    // After Assembly: Formed Oven Body + Glass Door + Handle
+    addBox(g, 1.05, 1.05, 0.88, 0xf8fafc, 0, 0.53, 0, 0.35, 0.4);
+    addBox(g, 0.86, 0.7, 0.06, glassColor, 0, 0.46, 0.45, 0.2);
+    addBox(g, 0.68, 0.05, 0.08, 0x64748b, 0, 0.76, 0.5);
+    addBox(g, 1.05, 0.2, 0.06, darkColor, 0, 0.95, 0.45);
   } else if (stage === 2) {
-    // Stage 2 (After Electrical): Oven Body + Knobs + Glowing Heating Coils
-    addBox(g, 1.15, 1.15, 0.95, 0xe2e8f0, 0, 0.58, 0, 0.35);
-    addBox(g, 0.95, 0.78, 0.06, 0x334155, 0, 0.5, 0.48, 0.2);
-    addBox(g, 0.75, 0.05, 0.08, 0x94a3b8, 0, 0.82, 0.53);
-    addBox(g, 1.15, 0.22, 0.06, darkColor, 0, 1.04, 0.48);
-    // Control knobs
+    // After Electrical: Oven Body + Knobs + Glowing Heating Coils
+    addBox(g, 1.05, 1.05, 0.88, 0xf8fafc, 0, 0.53, 0, 0.35, 0.4);
+    addBox(g, 0.86, 0.7, 0.06, 0x334155, 0, 0.46, 0.45, 0.2);
+    addBox(g, 0.68, 0.05, 0.08, 0x94a3b8, 0, 0.76, 0.5);
+    addBox(g, 1.05, 0.2, 0.06, darkColor, 0, 0.95, 0.45);
     for (let i = -1; i <= 1; i++) {
-      addCyl(g, 0.05, 0.06, 0xf26b21, i * 0.32, 1.04, 0.52, Math.PI / 2);
+      addCyl(g, 0.045, 0.05, 0xea580c, i * 0.28, 0.95, 0.49, Math.PI / 2);
     }
-    // Internal heating element glow
     const coil = new THREE.Mesh(
-      new THREE.BoxGeometry(0.7, 0.08, 0.04),
-      new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.9 })
+      new THREE.BoxGeometry(0.64, 0.07, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.95 })
     );
-    coil.position.set(0, 0.35, 0.51);
+    coil.position.set(0, 0.32, 0.48);
     g.add(coil);
   } else if (stage === 3) {
-    // Stage 3 (After Testing): Quality Approved Green LED Badge
-    addBox(g, 1.15, 1.15, 0.95, 0xe2e8f0, 0, 0.58, 0, 0.35);
-    addBox(g, 0.95, 0.78, 0.06, 0x1e293b, 0, 0.5, 0.48, 0.2);
-    addBox(g, 0.75, 0.05, 0.08, 0x94a3b8, 0, 0.82, 0.53);
-    addBox(g, 1.15, 0.22, 0.06, darkColor, 0, 1.04, 0.48);
+    // After Testing: Quality Approved Green LED Badge
+    addBox(g, 1.05, 1.05, 0.88, 0xf8fafc, 0, 0.53, 0, 0.35, 0.4);
+    addBox(g, 0.86, 0.7, 0.06, 0x1e293b, 0, 0.46, 0.45, 0.2);
+    addBox(g, 0.68, 0.05, 0.08, 0x94a3b8, 0, 0.76, 0.5);
+    addBox(g, 1.05, 0.2, 0.06, darkColor, 0, 0.95, 0.45);
     for (let i = -1; i <= 1; i++) {
-      addCyl(g, 0.05, 0.06, 0xf26b21, i * 0.32, 1.04, 0.52, Math.PI / 2);
+      addCyl(g, 0.045, 0.05, 0xea580c, i * 0.28, 0.95, 0.49, Math.PI / 2);
     }
     const passLed = new THREE.Mesh(
       new THREE.SphereGeometry(0.07, 12, 12),
       new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1 })
     );
-    passLed.position.set(0.45, 1.04, 0.53);
+    passLed.position.set(0.4, 0.95, 0.5);
     g.add(passLed);
   } else if (stage === 4) {
-    // Stage 4 (After Packaging): Sealed Cardboard Shipping Box with Packing Tape
-    addBox(g, 1.32, 1.32, 1.12, 0xd4a373, 0, 0.66, 0, 0.8);
-    addBox(g, 1.34, 0.06, 0.16, 0xfefae0, 0, 1.32, 0); // Top tape
-    addBox(g, 0.16, 1.33, 1.14, 0xfefae0, 0, 0.66, 0); // Side tape
-    addBox(g, 0.42, 0.28, 0.03, 0xffffff, 0.32, 0.85, 0.57); // Shipping label
+    // After Packaging: Sealed Cardboard Shipping Box
+    addBox(g, 1.2, 1.2, 1.02, 0xd4a373, 0, 0.6, 0, 0.8);
+    addBox(g, 1.22, 0.05, 0.15, 0xfefae0, 0, 1.2, 0);
+    addBox(g, 0.15, 1.21, 1.04, 0xfefae0, 0, 0.6, 0);
+    addBox(g, 0.38, 0.25, 0.03, 0xffffff, 0.28, 0.78, 0.52);
   }
   return g;
 }
 
 function spawnNewProduct() {
   if (activeProduct.mesh) scene.remove(activeProduct.mesh);
-  activeProduct.x = -15.2;
+  activeProduct.dist = 0;
   activeProduct.stageTransformed = -1;
   activeProduct.isProcessing = false;
   activeProduct.processingTimer = 0;
   activeProduct.mesh = buildProductMesh(-1);
-  activeProduct.mesh.position.set(activeProduct.x, 1.02, 0.85);
+  const p = getPositionAtDistance(0);
+  activeProduct.mesh.position.set(p.x, 1.0, p.z);
   scene.add(activeProduct.mesh);
 }
 
@@ -560,7 +798,8 @@ function updateProductVisual(stage) {
   if (activeProduct.mesh) scene.remove(activeProduct.mesh);
   activeProduct.stageTransformed = stage;
   activeProduct.mesh = buildProductMesh(stage);
-  activeProduct.mesh.position.set(activeProduct.x, 1.02, 0.85);
+  const p = getPositionAtDistance(activeProduct.dist);
+  activeProduct.mesh.position.set(p.x, 1.0, p.z);
   scene.add(activeProduct.mesh);
 }
 
@@ -576,7 +815,7 @@ function renderStationBar() {
       <div class="chip-dot"></div>
       <div class="chip-info">
         <strong>${st.name}</strong>
-        <span>${wId !== null ? WORKERS[wId].name + " (Lv." + WORKERS[wId].skills[idx] + ")" : "Unassigned"}</span>
+        <span>${wId !== null ? `${WORKERS[wId].name} ($${WORKERS[wId].salary}/hr)` : "Unassigned"}</span>
       </div>
     `;
     chip.onclick = () => { if (!state.running) openWorkerModal(idx); };
@@ -591,8 +830,14 @@ function openWorkerModal(stationIdx) {
   if (state.running) return;
   activeStationModal = stationIdx;
   const st = STATIONS[stationIdx];
+  const [req1, req2] = st.skills;
+
   document.getElementById("wModalTitle").textContent = `${st.name} — Select Operator`;
   document.getElementById("wModalDesc").textContent = st.desc;
+  document.getElementById("wReqBadges").innerHTML = `
+    <span class="req-badge">Primary Skill: ${SKILL_NAMES[req1]}</span>
+    <span class="req-badge">Secondary Skill: ${SKILL_NAMES[req2]}</span>
+  `;
 
   const grid = document.getElementById("workerGrid");
   grid.innerHTML = "";
@@ -600,8 +845,6 @@ function openWorkerModal(stationIdx) {
   WORKERS.forEach(w => {
     const assignedElsewhere = assignments.some((id, i) => id === w.id && i !== stationIdx);
     const isCurrent = assignments[stationIdx] === w.id;
-    const skillLvl = w.skills[stationIdx];
-    const speedBonus = skillLvl === 5 ? "Fastest (+40%)" : skillLvl === 4 ? "Fast (+20%)" : skillLvl === 3 ? "Standard" : "Slow (-25%)";
 
     const card = document.createElement("button");
     card.className = "worker-card" + (isCurrent ? " selected" : "");
@@ -612,18 +855,22 @@ function openWorkerModal(stationIdx) {
         <span class="w-cost">$${w.salary}/hr</span>
       </div>
       <div class="w-skills">
-        ${STATIONS.map((s, i) => `
-          <div class="w-skill ${i === stationIdx ? 'highlight' : ''}">
-            ${s.short.slice(0, 4)}
+        ${SKILL_NAMES.map((sName, i) => `
+          <div class="w-skill ${(i === req1 || i === req2) ? 'highlight' : ''}">
+            ${sName.slice(0, 4)}
             <b>${w.skills[i]}/5</b>
           </div>
         `).join("")}
       </div>
-      <div class="w-note">${assignedElsewhere ? "Assigned to another station" : `Station Speed: ${speedBonus}`}</div>
+      <div class="w-status">${assignedElsewhere ? "Assigned to another station" : isCurrent ? "Currently assigned here" : "Available"}</div>
     `;
     card.onclick = () => {
       assignments[stationIdx] = w.id;
-      workerMeshes[stationIdx].visible = true;
+      const wMesh = workerMeshes[stationIdx];
+      wMesh.shirtMat.color.setHex(w.shirt);
+      wMesh.hairMat.color.setHex(w.hair);
+      wMesh.group.visible = true;
+
       signalLights[stationIdx].material.color.setHex(0x22c55e);
       signalLights[stationIdx].material.emissive.setHex(0x22c55e);
       closeModal("workerModal");
@@ -639,7 +886,7 @@ function openWorkerModal(stationIdx) {
 function unassignWorker() {
   if (state.running) return;
   assignments[activeStationModal] = null;
-  workerMeshes[activeStationModal].visible = false;
+  workerMeshes[activeStationModal].group.visible = false;
   signalLights[activeStationModal].material.color.setHex(0xf59e0b);
   signalLights[activeStationModal].material.emissive.setHex(0xf59e0b);
   closeModal("workerModal");
@@ -656,7 +903,7 @@ function updateGuideBanner() {
   if (state.finished) {
     banner.textContent = "Production run complete!";
   } else if (state.running) {
-    banner.textContent = `Producing Oven #${state.completedUnits + 1} of 10 — Watch the transformations along the conveyor!`;
+    banner.textContent = `Producing Oven #${state.completedUnits + 1} of 10 — Watch the stages transform along the conveyor!`;
   } else if (assignments.every(w => w !== null)) {
     banner.textContent = "All 5 stations staffed! Click 'Start Production' to run the line.";
   } else {
@@ -689,7 +936,7 @@ function onCanvasClick(e) {
 
 function onResize() {
   const aspect = window.innerWidth / window.innerHeight;
-  const frustum = 14.2;
+  const frustum = 15.2;
   camera.left = -frustum * aspect;
   camera.right = frustum * aspect;
   camera.top = frustum;
@@ -698,54 +945,45 @@ function onResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-/* ---------------- PRODUCTION SIMULATION ---------------- */
-function startProduction() {
-  if (!assignments.every(w => w !== null) || state.running) return;
-  state.running = true;
-  state.paused = false;
-  document.getElementById("startBtn").disabled = true;
-  renderStationBar();
-  updateGuideBanner();
-}
+/* ---------------- PROBABILISTIC BREAKDOWN ENGINE (MAX 2) ---------------- */
+function maybeTriggerBreakdown(stationIdx) {
+  if (state.breakdownsTriggered >= 2) return;
+  if (state.completedUnits - state.lastBreakdownUnit < 2) return;
 
-function triggerBreakdown(stationIdx) {
-  state.paused = true;
-  state.brokenStation = stationIdx;
-  state.breakdownsTriggered++;
-  renderStationBar();
+  const worker = WORKERS[assignments[stationIdx]];
+  const avgSkill = getStationRating(worker, stationIdx);
+  // Lower dual-skill average increases fault probability per step
+  const faultChance = Math.max(0.01, (5.2 - avgSkill) * 0.022);
 
-  signalLights[stationIdx].material.color.setHex(0xdc2626);
-  signalLights[stationIdx].material.emissive.setHex(0xdc2626);
+  if (Math.random() < faultChance) {
+    state.paused = true;
+    state.brokenStation = stationIdx;
+    state.breakdownsTriggered++;
+    state.lastBreakdownUnit = state.completedUnits;
+    renderStationBar();
 
-  const stName = STATIONS[stationIdx].name;
-  document.getElementById("bModalTitle").textContent = `⚠️ Breakdown at ${stName}!`;
-  document.getElementById("bModalDesc").textContent = `The machine at ${stName} jammed and halted the conveyor line. Select a repair action:`;
+    signalLights[stationIdx].material.color.setHex(0xdc2626);
+    signalLights[stationIdx].material.emissive.setHex(0xdc2626);
 
-  const choices = document.getElementById("bChoices");
-  choices.innerHTML = `
-    <button class="choice-btn" onclick="resolveBreakdown(240, 2)">
-      <div>
-        <strong>Emergency Specialist Dispatch</strong>
-        <small>Instant replacement parts & priority technician.</small>
-      </div>
-      <span class="choice-badge">+$240 · +2 min</span>
-    </button>
-    <button class="choice-btn" onclick="resolveBreakdown(120, 6)">
-      <div>
-        <strong>Standard Maintenance Repair</strong>
-        <small>Balanced repair cost with moderate line downtime.</small>
-      </div>
-      <span class="choice-badge">+$120 · +6 min</span>
-    </button>
-    <button class="choice-btn" onclick="resolveBreakdown(45, 13)">
-      <div>
-        <strong>In-House Temporary Fix</strong>
-        <small>Minimal cost, but significant production delay.</small>
-      </div>
-      <span class="choice-badge">+$45 · +13 min</span>
-    </button>
-  `;
-  document.getElementById("breakdownModal").classList.add("show");
+    const fault = FAULT_TYPES[(state.breakdownsTriggered - 1 + stationIdx) % FAULT_TYPES.length];
+    const stName = STATIONS[stationIdx].name;
+
+    document.getElementById("bModalTitle").textContent = `⚠️ ${fault.title}`;
+    document.getElementById("bModalDesc").textContent = `${fault.desc} ${stName}. Select a repair strategy:`;
+
+    const choices = document.getElementById("bChoices");
+    choices.innerHTML = fault.options.map(opt => `
+      <button class="choice-btn" onclick="resolveBreakdown(${opt.cost}, ${opt.delay})">
+        <div>
+          <strong>${opt.title}</strong>
+          <small>${opt.sub}</small>
+        </div>
+        <span class="choice-badge">+$${opt.cost} · +${opt.delay} min</span>
+      </button>
+    `).join("");
+
+    document.getElementById("breakdownModal").classList.add("show");
+  }
 }
 
 function resolveBreakdown(cost, delayMin) {
@@ -765,6 +1003,16 @@ function resolveBreakdown(cost, delayMin) {
   updateHUD();
 }
 
+/* ---------------- PRODUCTION SIMULATION ---------------- */
+function startProduction() {
+  if (!assignments.every(w => w !== null) || state.running) return;
+  state.running = true;
+  state.paused = false;
+  document.getElementById("startBtn").disabled = true;
+  renderStationBar();
+  updateGuideBanner();
+}
+
 function formatTime(mins) {
   const totalSec = Math.floor(mins * 60);
   const m = Math.floor(totalSec / 60);
@@ -779,6 +1027,13 @@ function updateHUD() {
   document.getElementById("hudCost").textContent = `$${totalCost}`;
 }
 
+function computeScorePercent(actual, best, worst) {
+  if (actual <= best) return 100;
+  if (actual >= worst) return 35;
+  const ratio = (worst - actual) / (worst - best);
+  return Math.round(35 + ratio * 65);
+}
+
 function finishGame() {
   state.running = false;
   state.finished = true;
@@ -787,9 +1042,36 @@ function finishGame() {
   const userTotalCost = Math.round(state.laborCost + state.repairCost);
   const userTotalTime = Math.round(state.simMinutes * 10) / 10;
 
-  // Benchmark Scenarios for 10 Ovens
-  const lowestCostBenchmark = { cost: 245, time: 94.0 };
-  const fastestBenchmark = { cost: 485, time: 46.5 };
+  // Calibrated Benchmark Scenarios for 10 Ovens
+  const lowestCostBenchmark = { cost: 165, time: 86.0 };
+  const fastestBenchmark    = { cost: 280, time: 64.0 };
+
+  const costScore = computeScorePercent(userTotalCost, lowestCostBenchmark.cost, 460);
+  const timeScore = computeScorePercent(userTotalTime, fastestBenchmark.time, 102.0);
+
+  const costBarColor = costScore >= 80 ? "#16a34a" : costScore >= 60 ? "#eab308" : "#ea580c";
+  const timeBarColor = timeScore >= 80 ? "#16a34a" : timeScore >= 60 ? "#eab308" : "#ea580c";
+
+  document.getElementById("scoreBars").innerHTML = `
+    <div class="score-box">
+      <div class="score-box-top">
+        <span>Cost Efficiency Score</span>
+        <strong style="color:${costBarColor}">${costScore}%</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${costScore}%; background:${costBarColor};"></div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-box-top">
+        <span>Time Efficiency Score</span>
+        <strong style="color:${timeBarColor}">${timeScore}%</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${timeScore}%; background:${timeBarColor};"></div>
+      </div>
+    </div>
+  `;
 
   document.getElementById("compareGrid").innerHTML = `
     <div class="compare-card user">
@@ -804,28 +1086,27 @@ function finishGame() {
       <h3>Lowest Cost Setup</h3>
       <div class="compare-metric"><span>Total Cost:</span><b>$${lowestCostBenchmark.cost}</b></div>
       <div class="compare-metric"><span>Total Time:</span><b>${lowestCostBenchmark.time} min</b></div>
-      <div class="compare-metric"><span>Focus:</span><b>Budget First</b></div>
+      <div class="compare-metric"><span>Target:</span><b>100% Cost</b></div>
     </div>
     <div class="compare-card">
       <span>Benchmark B</span>
       <h3>Fastest Line Setup</h3>
       <div class="compare-metric"><span>Total Cost:</span><b>$${fastestBenchmark.cost}</b></div>
       <div class="compare-metric"><span>Total Time:</span><b>${fastestBenchmark.time} min</b></div>
-      <div class="compare-metric"><span>Focus:</span><b>Speed First</b></div>
+      <div class="compare-metric"><span>Target:</span><b>100% Speed</b></div>
     </div>
   `;
 
-  const costDiff = userTotalCost - lowestCostBenchmark.cost;
-  const timeDiff = (userTotalTime - fastestBenchmark.time).toFixed(1);
+  const avgScore = Math.round((costScore + timeScore) / 2);
   let verdict = "Balanced Operations";
-  if (userTotalCost <= 310 && userTotalTime <= 68) verdict = "Optimal Cost-Time Balance 🏆";
-  else if (userTotalCost <= 300) verdict = "Cost-Efficient Strategy 💰";
-  else if (userTotalTime <= 58) verdict = "High-Speed Strategy ⚡";
+  if (avgScore >= 85) verdict = "Master Operations Manager 🏆";
+  else if (costScore > timeScore + 12) verdict = "Cost-Focused Strategy 💰";
+  else if (timeScore > costScore + 12) verdict = "Speed-Focused Strategy ⚡";
 
   document.getElementById("resultSummary").innerHTML = `
-    <b>Strategy Rating:</b> ${verdict}<br>
-    <b>Cost Breakdown:</b> Labor <b>$${Math.round(state.laborCost)}</b> + Repairs <b>$${state.repairCost}</b> = <b>$${userTotalCost}</b> (${costDiff >= 0 ? `+$${costDiff}` : `-$${Math.abs(costDiff)}`} vs. Lowest Cost).<br>
-    <b>Time Analysis:</b> Completed 10 ovens in <b>${userTotalTime} simulated minutes</b> (${timeDiff >= 0 ? `+${timeDiff} min` : `${timeDiff} min`} vs. Fastest Line).
+    <b>Overall Rating:</b> ${verdict} (Combined Efficiency: <b>${avgScore}%</b>)<br>
+    <b>Cost Breakdown:</b> Labor <b>$${Math.round(state.laborCost)}</b> + Repairs <b>$${state.repairCost}</b> = <b>$${userTotalCost}</b> (Cost Score: <b>${costScore}%</b> vs. $${lowestCostBenchmark.cost} best).<br>
+    <b>Time Analysis:</b> Completed 10 ovens in <b>${userTotalTime} min</b> including <b>${state.downtimeMinutes} min</b> downtime (Time Score: <b>${timeScore}%</b> vs. ${fastestBenchmark.time} min best).
   `;
 
   document.getElementById("resultModal").classList.add("show");
@@ -836,40 +1117,49 @@ function animate() {
   requestAnimationFrame(animate);
   const rawDt = Math.min(clock.getDelta(), 0.05);
   const dt = rawDt * speedMultiplier;
+  const elapsedTotal = clock.getElapsedTime();
+
+  // Worker arm motion when operating
+  workerMeshes.forEach((wObj, idx) => {
+    if (!wObj.group.visible) return;
+    if (state.running && !state.paused && activeProduct.isProcessing && (activeProduct.stageTransformed + 1) === idx) {
+      wObj.leftArm.rotation.x = -0.45 + Math.sin(elapsedTotal * 10) * 0.25;
+      wObj.rightArm.rotation.x = -0.45 - Math.sin(elapsedTotal * 10) * 0.25;
+    } else {
+      wObj.leftArm.rotation.x = Math.sin(elapsedTotal * 2 + idx) * 0.06;
+      wObj.rightArm.rotation.x = -Math.sin(elapsedTotal * 2 + idx) * 0.06;
+    }
+  });
 
   if (state.running && !state.paused && !state.finished) {
-    // Rotate conveyor rollers
     conveyorRollers.forEach(r => { r.rotation.z -= dt * 3.5; });
 
-    // Advance simulated clock & labor cost (1 real sec = 0.6 sim min at 1x)
-    const simStep = dt * 0.6;
+    // 1 real sec = 0.32 simulated minutes at 1x
+    const simStep = dt * 0.32;
     state.simMinutes += simStep;
     const hourlySum = assignments.reduce((acc, wId) => acc + WORKERS[wId].salary, 0);
     state.laborCost += hourlySum * (simStep / 60);
 
-    // Move or process active product on the belt
     if (!activeProduct.isProcessing) {
-      // Move steadily along the belt (approx 13-15 sec per full oven run at 1x)
-      activeProduct.x += dt * 2.55;
-      if (activeProduct.mesh) activeProduct.mesh.position.x = activeProduct.x;
+      activeProduct.dist += dt * 4.6;
+      const p = getPositionAtDistance(activeProduct.dist);
+      if (activeProduct.mesh) {
+        activeProduct.mesh.position.set(p.x, 1.0, p.z);
+      }
 
-      // Check if product arrived at the next unprocessed station
       const nextStage = activeProduct.stageTransformed + 1;
-      if (nextStage < STATIONS.length && activeProduct.x >= STATIONS[nextStage].x) {
-        activeProduct.x = STATIONS[nextStage].x;
+      if (nextStage < STATIONS.length && activeProduct.dist >= STATION_DISTANCES[nextStage]) {
+        activeProduct.dist = STATION_DISTANCES[nextStage];
+        const snap = getPositionAtDistance(activeProduct.dist);
+        if (activeProduct.mesh) activeProduct.mesh.position.set(snap.x, 1.0, snap.z);
+
         activeProduct.isProcessing = true;
         activeProduct.processingTimer = 0;
 
-        // Trigger 2 strategic breakdowns during the 10-oven run
-        if (state.completedUnits === 2 && nextStage === 2 && state.breakdownsTriggered === 0) {
-          triggerBreakdown(2);
-        } else if (state.completedUnits === 6 && nextStage === 3 && state.breakdownsTriggered === 1) {
-          triggerBreakdown(3);
-        }
+        maybeTriggerBreakdown(nextStage);
       }
 
-      // Check if packaged oven reached the end of the conveyor
-      if (activeProduct.x >= 15.2) {
+      if (activeProduct.dist >= TOTAL_PATH_LENGTH) {
         state.completedUnits++;
         updateHUD();
         updateGuideBanner();
@@ -881,16 +1171,14 @@ function animate() {
         }
       }
     } else {
-      // Processing at current station — speed depends on assigned worker's skill level (1-5)
       const currentStage = activeProduct.stageTransformed + 1;
       const worker = WORKERS[assignments[currentStage]];
-      const skill = worker.skills[currentStage];
-      const skillFactor = 0.65 + (skill * 0.16); // Lv.1 = 0.81x, Lv.5 = 1.45x
-      const requiredProcessTime = 1.15;
+      const fit = getStationRating(worker, currentStage);
+      const speedFactor = 0.55 + (fit * 0.19);
+      const requiredProcessTime = 1.05;
 
-      activeProduct.processingTimer += dt * skillFactor;
+      activeProduct.processingTimer += dt * speedFactor;
 
-      // Animate robotic arm working on the oven
       const arm = robotArms[currentStage];
       if (arm) arm.rotation.y = Math.sin(activeProduct.processingTimer * 8) * 0.45;
 
