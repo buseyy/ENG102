@@ -8,7 +8,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
-  --bg: #a5cce8;
+  --bg: #c7dff5;
   --surface: rgba(255, 255, 255, 0.95);
   --ink: #1e293b;
   --muted: #64748b;
@@ -480,7 +480,7 @@ const CAMERA_FRUSTUM = 13.8;
 function initScene() {
   const container = document.getElementById("canvas-container");
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xa5cce8);
+  scene.background = new THREE.Color(0xc7dff5);
 
   const aspect = window.innerWidth / window.innerHeight;
   camera = new THREE.OrthographicCamera(
@@ -573,13 +573,12 @@ function makeLabelSprite(text) {
 }
 
 function buildFactoryEnvironment() {
-  // Matte pastel sky-blue floor without specular white glare
+  // Unlit pastel sky-blue floor so scene lights never wash it out to white
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(240, 240),
-    new THREE.MeshLambertMaterial({ color: 0xa5cce8 })
+    new THREE.MeshBasicMaterial({ color: 0xc7dff5 })
   );
   floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
   scene.add(floor);
 
   // Smooth S-Curved Conveyor Belt
