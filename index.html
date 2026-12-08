@@ -475,7 +475,7 @@ let robotArms = [];
 let beltStripes = [];
 let clock = new THREE.Clock();
 
-const CAMERA_FRUSTUM = 12.6;
+const CAMERA_FRUSTUM = 13.8;
 
 function initScene() {
   const container = document.getElementById("canvas-container");
@@ -487,9 +487,9 @@ function initScene() {
     -CAMERA_FRUSTUM * aspect, CAMERA_FRUSTUM * aspect,
     CAMERA_FRUSTUM, -CAMERA_FRUSTUM, 0.1, 140
   );
-  // Balanced framing so all 5 stations + labels fit cleanly between top and bottom HUDs
+  // Centers all 5 stations between top and bottom HUD bars
   camera.position.set(18, 19, 20);
-  camera.lookAt(-1.6, 0.2, 0.7);
+  camera.lookAt(-2.6, 0.2, -0.8);
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
