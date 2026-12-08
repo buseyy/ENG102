@@ -8,12 +8,11 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
-  --bg: #4fc3f7;
-  --surface: rgba(255, 255, 255, 0.96);
-  --ink: #0f172a;
-  --muted: #475569;
-  --amber: #f59e0b;
-  --amber-hover: #d97706;
+  --bg: #dce7ee;
+  --surface: rgba(255, 255, 255, 0.95);
+  --ink: #1e293b;
+  --muted: #64748b;
+  --amber: #d97706;
   --orange: #ea580c;
   --blue: #0284c7;
   --green: #16a34a;
@@ -35,8 +34,8 @@ html, body {
   position: fixed; top: 16px; left: 20px; right: 20px;
   display: flex; align-items: center; justify-content: space-between;
   background: var(--surface); backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 14px;
-  padding: 12px 22px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 14px;
+  padding: 12px 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
   z-index: 5; gap: 16px; flex-wrap: wrap;
 }
 .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
@@ -61,9 +60,9 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .hud-bottom {
   position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
   display: flex; gap: 10px; background: var(--surface);
-  backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.8);
   padding: 10px 14px; border-radius: 14px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16); z-index: 5;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1); z-index: 5;
   max-width: 96vw; overflow-x: auto;
 }
 .station-chip {
@@ -87,14 +86,14 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Top Guide Pill */
 .toast-guide {
   position: fixed; top: 84px; left: 50%; transform: translateX(-50%);
-  background: rgba(15, 23, 42, 0.88); color: #fff; padding: 8px 18px;
+  background: rgba(30, 41, 59, 0.9); color: #fff; padding: 8px 18px;
   border-radius: 20px; font-size: 12px; font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.18); z-index: 4; pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12); z-index: 4; pointer-events: none;
 }
 
 /* Modals */
 .overlay {
-  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
   backdrop-filter: blur(4px); display: none; align-items: center;
   justify-content: center; padding: 16px; z-index: 20;
 }
@@ -102,7 +101,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .modal {
   background: #fff; width: min(740px, 100%); max-height: 92vh;
   overflow-y: auto; border-radius: 16px; padding: 24px;
-  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
 }
 .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
 .modal-header h2 { margin: 0; font-size: 20px; }
@@ -193,7 +192,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   </div>
 </header>
 
-<div class="toast-guide" id="guideBanner">Click any yellow machine on the line or a station below to assign an operator.</div>
+<div class="toast-guide" id="guideBanner">Click any machine on the line or a station below to assign an operator.</div>
 
 <!-- Bottom Station Bar -->
 <div class="hud-bottom" id="stationBar"></div>
@@ -236,7 +235,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     <div class="modal-header">
       <div>
         <h2>📊 Production Complete — Performance Benchmark</h2>
-        <p>All 10 ovens have been manufactured. See your cost and time efficiency ratings below:</p>
+        <p>All 10 ovens have been manufactured. Compare your cost and time efficiency below:</p>
       </div>
     </div>
     <div class="score-bars" id="scoreBars"></div>
@@ -249,10 +248,9 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 </div>
 
 <script>
-/* ---------------- DATA ---------------- */
+/* ---------------- DATA & TRADE-OFF ROSTER ---------------- */
 const SKILL_NAMES = ["Cutting", "Forming", "Assembly", "Electrical", "Testing", "Packaging"];
 
-// S-Curved Factory Line Stations (matching isometric reference layout)
 const STATIONS = [
   { id: 0, name: "1. Cutting",    short: "Cutting",    skills: [0, 1], pos: { x: -10, z: -6.5 }, workerPos: { x: -11.4, z: -4.9 }, desc: "Flat steel sheets are precision-cut into oven panels." },
   { id: 1, name: "2. Assembly",   short: "Assembly",   skills: [1, 2], pos: { x: -1.5, z: -6.5 }, workerPos: { x: -2.9, z: -4.9 }, desc: "Cut panels are bent and assembled into the oven chassis." },
@@ -261,18 +259,20 @@ const STATIONS = [
   { id: 4, name: "5. Packaging",  short: "Packaging",  skills: [5, 2], pos: { x: 4.5, z: 6.5 },  workerPos: { x: 3.1, z: 8.1 },   desc: "Approved ovens are boxed and sealed for shipping." }
 ];
 
-// 7 Workers: Higher proficiency = noticeably higher hourly salary; no pre-calculated averages shown
+// Cross-conflicting, tricky roster:
+// - Specialists have a 5 in one skill but 2 in the paired skill + high salary ($38-$44/hr)
+// - Multi-role veterans (Maya, Noah) excel across multiple stations so you can't put them everywhere
+// - Balanced mid-tier workers (Zoe, Ethan) offer 4+4 or 4+3 pairs at lower cost
 const WORKERS = [
-  { id: 0, name: "Alex Morgan",  salary: 36, skills: [5, 3, 2, 1, 2, 2], shirt: 0x0284c7, hair: 0x1e293b },
-  { id: 1, name: "Maya Chen",    salary: 39, skills: [2, 4, 5, 3, 2, 2], shirt: 0x0369a1, hair: 0x0f172a },
-  { id: 2, name: "Noah Wilson",  salary: 40, skills: [2, 3, 4, 5, 3, 2], shirt: 0x1d4ed8, hair: 0x78350f },
-  { id: 3, name: "Lina Patel",   salary: 38, skills: [2, 2, 3, 4, 5, 2], shirt: 0x1e40af, hair: 0x1e293b },
-  { id: 4, name: "Ethan Brooks", salary: 34, skills: [2, 2, 3, 2, 3, 5], shirt: 0x0f766e, hair: 0x92400e },
-  { id: 5, name: "Zoe Kim",      salary: 26, skills: [4, 3, 3, 2, 2, 3], shirt: 0x2563eb, hair: 0x0f172a },
-  { id: 6, name: "Leo Garcia",   salary: 19, skills: [2, 3, 2, 3, 2, 3], shirt: 0x334155, hair: 0x451a03 }
+  { id: 0, name: "Alex Morgan",  salary: 38, skills: [5, 2, 3, 1, 2, 2], shirt: 0x0284c7, hair: 0x1e293b },
+  { id: 1, name: "Maya Chen",    salary: 44, skills: [4, 4, 5, 3, 2, 2], shirt: 0x0369a1, hair: 0x0f172a },
+  { id: 2, name: "Noah Wilson",  salary: 45, skills: [2, 2, 4, 5, 4, 2], shirt: 0x1d4ed8, hair: 0x78350f },
+  { id: 3, name: "Lina Patel",   salary: 39, skills: [2, 2, 2, 3, 5, 3], shirt: 0x1e40af, hair: 0x1e293b },
+  { id: 4, name: "Ethan Brooks", salary: 32, skills: [2, 3, 4, 2, 2, 4], shirt: 0x0f766e, hair: 0x92400e },
+  { id: 5, name: "Zoe Kim",      salary: 29, skills: [3, 4, 3, 3, 2, 3], shirt: 0x2563eb, hair: 0x0f172a },
+  { id: 6, name: "Leo Garcia",   salary: 21, skills: [2, 3, 2, 2, 3, 3], shirt: 0x334155, hair: 0x451a03 }
 ];
 
-// Distinct fault scenarios with different costs and delays
 const FAULT_TYPES = [
   {
     title: "Optical Sensor Calibration Drift",
@@ -303,22 +303,20 @@ const FAULT_TYPES = [
   }
 ];
 
-// Continuous S-Curve Waypoints for the Conveyor Path
 const PATH_WAYPOINTS = [
-  { x: -15.5, z: -6.5 }, // Start Pallet
-  { x: -10.0, z: -6.5 }, // Station 0: Cutting
-  { x: -1.5,  z: -6.5 }, // Station 1: Assembly
-  { x: 6.5,   z: -6.5 }, // Top-right bend
-  { x: 6.5,   z: 0.0  }, // Middle right
-  { x: 2.0,   z: 0.0  }, // Station 2: Electrical
-  { x: -8.5,  z: 0.0  }, // Middle-left bend
-  { x: -8.5,  z: 6.5  }, // Bottom-left bend
-  { x: -4.5,  z: 6.5  }, // Station 3: Testing
-  { x: 4.5,   z: 6.5  }, // Station 4: Packaging
-  { x: 11.5,  z: 6.5  }  // End Shipping Pallet
+  { x: -15.5, z: -6.5 },
+  { x: -10.0, z: -6.5 },
+  { x: -1.5,  z: -6.5 },
+  { x: 6.5,   z: -6.5 },
+  { x: 6.5,   z: 0.0  },
+  { x: 2.0,   z: 0.0  },
+  { x: -8.5,  z: 0.0  },
+  { x: -8.5,  z: 6.5  },
+  { x: -4.5,  z: 6.5  },
+  { x: 4.5,   z: 6.5  },
+  { x: 11.5,  z: 6.5  }
 ];
 
-// Precompute cumulative distances along waypoints
 const PATH_SEGMENTS = [];
 let TOTAL_PATH_LENGTH = 0;
 for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
@@ -354,15 +352,80 @@ function getPositionAtDistance(dist) {
       const ratio = (clamped - seg.startDist) / seg.len;
       return {
         x: seg.a.x + (seg.b.x - seg.a.x) * ratio,
-        z: seg.a.z + (seg.b.z - seg.a.z) * ratio,
-        angle: Math.atan2(seg.b.x - seg.a.x, seg.b.z - seg.a.z)
+        z: seg.a.z + (seg.b.z - seg.a.z) * ratio
       };
     }
   }
   const last = PATH_WAYPOINTS[PATH_WAYPOINTS.length - 1];
-  return { x: last.x, z: last.z, angle: Math.PI / 2 };
+  return { x: last.x, z: last.z };
 }
 
+function getStationRating(worker, stationIdx) {
+  const [s1, s2] = STATIONS[stationIdx].skills;
+  return (worker.skills[s1] + worker.skills[s2]) / 2;
+}
+
+/* ---------------- EXACT BENCHMARK SOLVER ---------------- */
+// Computes true theoretical best time and lowest cost across all 2,520 permutations
+const BELT_SPEED = 4.6;
+const SIM_RATE = 0.32;
+const BASE_PROCESS_TIME = 1.05;
+
+function simulateLineMetrics(teamIds) {
+  const travelSecondsPerUnit = TOTAL_PATH_LENGTH / BELT_SPEED;
+  let processSecondsPerUnit = 0;
+  let hourlySum = 0;
+
+  for (let st = 0; st < 5; st++) {
+    const w = WORKERS[teamIds[st]];
+    hourlySum += w.salary;
+    const fit = getStationRating(w, st);
+    const speedFactor = 0.55 + (fit * 0.19);
+    processSecondsPerUnit += BASE_PROCESS_TIME / speedFactor;
+  }
+
+  const totalSimMinutes = 10 * (travelSecondsPerUnit + processSecondsPerUnit) * SIM_RATE;
+  const totalLaborCost = hourlySum * (totalSimMinutes / 60);
+  return {
+    time: Math.round(totalSimMinutes * 10) / 10,
+    cost: Math.round(totalLaborCost)
+  };
+}
+
+function computeTrueBenchmarks() {
+  let bestTimeRun = { time: Infinity, cost: 0 };
+  let bestCostRun = { time: 0, cost: Infinity };
+  let worstTime = 0;
+  let worstCost = 0;
+
+  function permute(chosen) {
+    if (chosen.length === 5) {
+      const res = simulateLineMetrics(chosen);
+      if (res.time < bestTimeRun.time || (res.time === bestTimeRun.time && res.cost < bestTimeRun.cost)) {
+        bestTimeRun = res;
+      }
+      if (res.cost < bestCostRun.cost || (res.cost === bestCostRun.cost && res.time < bestCostRun.time)) {
+        bestCostRun = res;
+      }
+      if (res.time > worstTime) worstTime = res.time;
+      if (res.cost > worstCost) worstCost = res.cost;
+      return;
+    }
+    for (let i = 0; i < WORKERS.length; i++) {
+      if (!chosen.includes(i)) {
+        chosen.push(i);
+        permute(chosen);
+        chosen.pop();
+      }
+    }
+  }
+  permute([]);
+  return { bestTimeRun, bestCostRun, worstTime: worstTime + 15, worstCost: worstCost + 180 };
+}
+
+const BENCHMARKS = computeTrueBenchmarks();
+
+/* ---------------- STATE ---------------- */
 let assignments = [null, null, null, null, null];
 let activeStationModal = 0;
 let speedMultiplier = 1;
@@ -389,24 +452,20 @@ let activeProduct = {
   isProcessing: false
 };
 
-function getStationRating(worker, stationIdx) {
-  const [s1, s2] = STATIONS[stationIdx].skills;
-  return (worker.skills[s1] + worker.skills[s2]) / 2;
-}
-
 /* ---------------- THREE.JS ISOMETRIC FACTORY SCENE ---------------- */
 let scene, camera, renderer, raycaster, mouse;
 let machineGroups = [];
 let signalLights = [];
 let workerMeshes = [];
 let robotArms = [];
-let conveyorRollers = [];
+let beltStripes = [];
 let clock = new THREE.Clock();
 
 function initScene() {
   const container = document.getElementById("canvas-container");
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x4fc3f7);
+  // Soft, eye-friendly pastel sky-slate background
+  scene.background = new THREE.Color(0xdce7ee);
 
   const aspect = window.innerWidth / window.innerHeight;
   const frustum = 15.2;
@@ -427,10 +486,10 @@ function initScene() {
   raycaster = new THREE.Raycaster();
   mouse = new THREE.Vector2();
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x0284c7, 1.25);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.15);
   scene.add(hemi);
 
-  const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+  const dir = new THREE.DirectionalLight(0xfffbeb, 0.85);
   dir.position.set(14, 28, 16);
   dir.castShadow = true;
   dir.shadow.mapSize.set(2048, 2048);
@@ -448,7 +507,7 @@ function initScene() {
   animate();
 }
 
-function addBox(parent, w, h, d, color, x, y, z, rough = 0.55, metal = 0.15) {
+function addBox(parent, w, h, d, color, x, y, z, rough = 0.65, metal = 0.1) {
   const geo = new THREE.BoxGeometry(w, h, d);
   const mat = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
   const mesh = new THREE.Mesh(geo, mat);
@@ -461,7 +520,7 @@ function addBox(parent, w, h, d, color, x, y, z, rough = 0.55, metal = 0.15) {
 
 function addCyl(parent, r, h, color, x, y, z, rx = 0, rz = 0) {
   const geo = new THREE.CylinderGeometry(r, r, h, 20);
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.25 });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.2 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(x, y, z);
   mesh.rotation.set(rx, 0, rz);
@@ -475,14 +534,14 @@ function makeLabelSprite(text) {
   const canvas = document.createElement("canvas");
   canvas.width = 512; canvas.height = 128;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
   ctx.beginPath();
   ctx.roundRect(36, 18, 440, 92, 18);
   ctx.fill();
-  ctx.strokeStyle = "#f59e0b";
-  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#eab308";
+  ctx.lineWidth = 5;
   ctx.stroke();
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#f8fafc";
   ctx.font = "bold 38px Inter, Arial, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(text, 256, 77);
@@ -495,21 +554,26 @@ function makeLabelSprite(text) {
 }
 
 function buildFactoryEnvironment() {
-  // Clean Sky-Blue Isometric Floor (matching reference image)
+  // Smooth, grid-free, matte pastel floor (no eye-straining grid lines)
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(52, 42),
-    new THREE.MeshStandardMaterial({ color: 0x4fc3f7, roughness: 0.85 })
+    new THREE.PlaneGeometry(70, 60),
+    new THREE.MeshStandardMaterial({ color: 0xd0e0ea, roughness: 0.95 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // Subtle Isometric Floor Grid
-  const grid = new THREE.GridHelper(44, 44, 0x29b6f6, 0x38bdf8);
-  grid.position.y = 0.01;
-  scene.add(grid);
+  // Subtle floor zone pad beneath the assembly line
+  const zonePad = new THREE.Mesh(
+    new THREE.PlaneGeometry(34, 21),
+    new THREE.MeshStandardMaterial({ color: 0xc5d8e4, roughness: 0.95 })
+  );
+  zonePad.rotation.x = -Math.PI / 2;
+  zonePad.position.set(-2, 0.005, 0);
+  zonePad.receiveShadow = true;
+  scene.add(zonePad);
 
-  // Build S-Curved Conveyor Belt along PATH_WAYPOINTS
+  // Smooth S-Curved Conveyor Belt (no busy white spinning rollers)
   for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
     const a = PATH_WAYPOINTS[i];
     const b = PATH_WAYPOINTS[i + 1];
@@ -518,70 +582,67 @@ function buildFactoryEnvironment() {
     const midZ = (a.z + b.z) / 2;
     const isHorizontal = Math.abs(b.x - a.x) > Math.abs(b.z - a.z);
 
-    // Dark Charcoal Belt Frame & Surface
+    // Matte Slate Frame & Smooth Charcoal Belt Surface
     const w = isHorizontal ? len + 1.4 : 1.45;
     const d = isHorizontal ? 1.45 : len + 1.4;
-    addBox(scene, w, 0.24, d, 0x334155, midX, 0.82, midZ, 0.5, 0.4);
-    addBox(scene, isHorizontal ? len + 1.2 : 1.18, 0.06, isHorizontal ? 1.18 : len + 1.2, 0x1e293b, midX, 0.96, midZ, 0.8);
+    addBox(scene, w, 0.24, d, 0x475569, midX, 0.82, midZ, 0.65, 0.2);
+    addBox(scene, isHorizontal ? len + 1.2 : 1.16, 0.06, isHorizontal ? 1.16 : len + 1.2, 0x27303f, midX, 0.96, midZ, 0.85, 0.05);
 
-    // White Roller Transfer Sections between stations (matching reference image)
-    const steps = Math.floor(len / 0.85);
-    for (let s = 1; s < steps; s++) {
-      const rx = a.x + ((b.x - a.x) * s) / steps;
-      const rz = a.z + ((b.z - a.z) * s) / steps;
-      const isTransferZone = (i === 0 && s > 3) || (i === 5 && s > 4) || (i === 8 && s > 3);
-      const rollerColor = isTransferZone ? 0xf8fafc : 0x64748b;
-      const roller = addCyl(
-        scene, 0.075, 1.24, rollerColor,
-        rx, 0.96, rz,
-        isHorizontal ? Math.PI / 2 : 0,
-        isHorizontal ? 0 : Math.PI / 2
+    // Subtle moving belt markers (spaced gently so they don't flicker)
+    const count = Math.max(1, Math.floor(len / 2.6));
+    for (let s = 0; s < count; s++) {
+      const distOffset = (s / count) * len;
+      const stripe = addBox(
+        scene,
+        isHorizontal ? 0.12 : 0.92,
+        0.015,
+        isHorizontal ? 0.92 : 0.12,
+        0x475569,
+        midX, 0.995, midZ, 0.9, 0.0
       );
-      conveyorRollers.push(roller);
+      beltStripes.push({ mesh: stripe, a, b, len, offset: distOffset });
     }
 
     // Conveyor Support Legs
-    const legCount = Math.max(2, Math.floor(len / 3.5));
+    const legCount = Math.max(2, Math.floor(len / 4.2));
     for (let l = 0; l <= legCount; l++) {
       const lx = a.x + ((b.x - a.x) * l) / legCount;
       const lz = a.z + ((b.z - a.z) * l) / legCount;
-      addBox(scene, 0.14, 0.78, 0.14, 0x475569, lx - 0.5, 0.39, lz - 0.5);
-      addBox(scene, 0.14, 0.78, 0.14, 0x475569, lx + 0.5, 0.39, lz + 0.5);
+      addBox(scene, 0.14, 0.78, 0.14, 0x64748b, lx - 0.5, 0.39, lz - 0.5);
+      addBox(scene, 0.14, 0.78, 0.14, 0x64748b, lx + 0.5, 0.39, lz + 0.5);
     }
   }
 
-  // Raw Material Pallet & Hand Pallet Jack (Top-Left, matching reference)
-  addBox(scene, 2.1, 0.16, 1.9, 0xd97706, -16.2, 0.08, -6.5);
+  // Raw Material Pallet & Hand Pallet Jack (Top-Left)
+  addBox(scene, 2.1, 0.16, 1.9, 0xc28542, -16.2, 0.08, -6.5);
   for (let i = 0; i < 4; i++) {
-    addBox(scene, 1.45, 0.08, 1.15, 0x94a3b8, -16.2, 0.22 + i * 0.11, -6.5, 0.4, 0.4);
+    addBox(scene, 1.45, 0.08, 1.15, 0x94a3b8, -16.2, 0.22 + i * 0.11, -6.5, 0.5, 0.3);
   }
-  // Red Pallet Jack frame
-  addBox(scene, 0.25, 1.35, 0.85, 0xdc2626, -17.3, 0.75, -6.5);
+  addBox(scene, 0.25, 1.35, 0.85, 0xd97706, -17.3, 0.75, -6.5);
 
-  // Shipping Pallets & Yellow Forklift (Bottom-Right, matching reference)
-  addBox(scene, 2.3, 0.18, 2.1, 0xd97706, 12.2, 0.09, 6.5);
+  // Shipping Pallets & Matte Mustard Forklift (Bottom-Right)
+  addBox(scene, 2.3, 0.18, 2.1, 0xc28542, 12.2, 0.09, 6.5);
   addBox(scene, 1.25, 1.15, 1.1, 0xd4a373, 12.2, 0.75, 6.5);
-  addBox(scene, 2.2, 0.18, 2.0, 0xd97706, 9.5, 0.09, 10.2);
+  addBox(scene, 2.2, 0.18, 2.0, 0xc28542, 9.5, 0.09, 10.2);
   addBox(scene, 1.1, 1.0, 1.0, 0xd4a373, 9.2, 0.68, 10.2);
-  addBox(scene, 0.9, 0.85, 0.9, 0xe0b179, 9.9, 0.6, 10.0);
+  addBox(scene, 0.9, 0.85, 0.9, 0xddb892, 9.9, 0.6, 10.0);
 
-  // Mini Yellow Industrial Forklift at bottom right
   const fl = new THREE.Group();
   fl.position.set(14.5, 0, 9.5);
   fl.rotation.y = -Math.PI / 2;
   scene.add(fl);
-  addBox(fl, 1.3, 0.85, 1.9, 0xf59e0b, 0, 0.65, 0);
-  addBox(fl, 1.15, 1.15, 1.2, 0x1e293b, 0, 1.55, -0.1, 0.6); // Roll cage
-  addBox(fl, 0.14, 2.2, 0.14, 0x334155, -0.45, 1.15, 1.1); // Mast
-  addBox(fl, 0.14, 2.2, 0.14, 0x334155,  0.45, 1.15, 1.1);
-  addBox(fl, 0.12, 0.08, 1.1, 0x475569, -0.4, 0.25, 1.65); // Forks
-  addBox(fl, 0.12, 0.08, 1.1, 0x475569,  0.4, 0.25, 1.65);
-  addBox(fl, 1.05, 0.95, 0.95, 0xd4a373, 0, 0.78, 1.65); // Pallet box on forks
+  addBox(fl, 1.3, 0.85, 1.9, 0xeab308, 0, 0.65, 0, 0.6);
+  addBox(fl, 1.15, 1.15, 1.2, 0x334155, 0, 1.55, -0.1, 0.7);
+  addBox(fl, 0.14, 2.2, 0.14, 0x475569, -0.45, 1.15, 1.1);
+  addBox(fl, 0.14, 2.2, 0.14, 0x475569,  0.45, 1.15, 1.1);
+  addBox(fl, 0.12, 0.08, 1.1, 0x64748b, -0.4, 0.25, 1.65);
+  addBox(fl, 0.12, 0.08, 1.1, 0x64748b,  0.4, 0.25, 1.65);
+  addBox(fl, 1.05, 0.95, 0.95, 0xd4a373, 0, 0.78, 1.65);
   for (const wx of [-0.68, 0.68]) for (const wz of [-0.6, 0.6]) {
-    addCyl(fl, 0.28, 0.22, 0x0f172a, wx, 0.28, wz, 0, Math.PI / 2);
+    addCyl(fl, 0.28, 0.22, 0x1e293b, wx, 0.28, wz, 0, Math.PI / 2);
   }
 
-  // 5 Industrial Yellow & Red Production Stations
+  // 5 Matte Mustard-Amber & Slate Production Stations
   STATIONS.forEach((st, idx) => {
     const g = new THREE.Group();
     g.position.set(st.pos.x, 0, st.pos.z - 1.85);
@@ -589,35 +650,35 @@ function buildFactoryEnvironment() {
     scene.add(g);
     machineGroups.push(g);
 
-    // Industrial Yellow Housing + Red Base/Accents (matching reference image)
-    addBox(g, 2.35, 2.05, 1.75, 0xfbbf24, 0, 1.08, 0, 0.4, 0.25);
-    addBox(g, 2.42, 0.24, 1.82, 0xdc2626, 0, 0.12, 0); // Red base plinth
-    addBox(g, 1.35, 0.95, 0.1, 0x1e293b, 0, 1.15, 0.85); // Processing window
+    // Muted, matte industrial mustard-yellow housing + warm terracotta plinth
+    addBox(g, 2.35, 2.05, 1.75, 0xeab308, 0, 1.08, 0, 0.65, 0.15);
+    addBox(g, 2.42, 0.24, 1.82, 0xc2410c, 0, 0.12, 0, 0.7);
+    addBox(g, 1.35, 0.95, 0.1, 0x1e293b, 0, 1.15, 0.85, 0.5);
 
-    // Overhead Blue Monitor Screen (matching center station in reference)
-    addBox(g, 1.25, 0.72, 0.12, 0xf8fafc, 0, 2.55, 0);
-    addBox(g, 1.1, 0.56, 0.14, 0x0284c7, 0, 2.55, 0.01);
+    // Soft Blue Monitor Screen
+    addBox(g, 1.25, 0.72, 0.12, 0xf1f5f9, 0, 2.55, 0);
+    addBox(g, 1.1, 0.56, 0.14, 0x38bdf8, 0, 2.55, 0.01);
 
     // Signal Tower
-    addCyl(g, 0.04, 0.55, 0x334155, 0.92, 2.35, 0.65);
+    addCyl(g, 0.04, 0.55, 0x475569, 0.92, 2.35, 0.65);
     const lightMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.45
+      color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.35
     });
     const lightMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.28, 16), lightMat);
     lightMesh.position.set(0.92, 2.62, 0.65);
     g.add(lightMesh);
     signalLights.push(lightMesh);
 
-    // Yellow & Red Articulated Robotic Arm
+    // Matte Mustard & Terracotta Articulated Robotic Arm
     const armPivot = new THREE.Group();
     armPivot.position.set(-0.6, 2.1, 0.35);
     g.add(armPivot);
-    addCyl(armPivot, 0.26, 0.25, 0xdc2626, 0, 0.12, 0);
-    const upperArm = addBox(armPivot, 0.22, 1.0, 0.22, 0xf59e0b, 0, 0.58, 0.24);
+    addCyl(armPivot, 0.26, 0.25, 0xc2410c, 0, 0.12, 0);
+    const upperArm = addBox(armPivot, 0.22, 1.0, 0.22, 0xd97706, 0, 0.58, 0.24, 0.6);
     upperArm.rotation.x = 0.45;
-    const foreArm = addBox(armPivot, 0.18, 0.92, 0.18, 0xfbbf24, 0, 0.84, 0.84);
+    const foreArm = addBox(armPivot, 0.18, 0.92, 0.18, 0xeab308, 0, 0.84, 0.84, 0.6);
     foreArm.rotation.x = 1.15;
-    addBox(armPivot, 0.28, 0.14, 0.28, 0x1e293b, 0, 0.64, 1.28);
+    addBox(armPivot, 0.28, 0.14, 0.28, 0x334155, 0, 0.64, 1.28);
     robotArms.push(armPivot);
 
     // Station Label
@@ -628,7 +689,7 @@ function buildFactoryEnvironment() {
     // Worker Figure (Hidden until assigned)
     const workerObj = createWorkerFigure(0x0284c7, 0x1e293b);
     workerObj.group.position.set(st.workerPos.x, 0, st.workerPos.z);
-    workerObj.group.rotation.y = Math.PI; // Facing the conveyor & machine
+    workerObj.group.rotation.y = Math.PI;
     workerObj.group.visible = false;
     scene.add(workerObj.group);
     workerMeshes.push(workerObj);
@@ -637,15 +698,14 @@ function buildFactoryEnvironment() {
 
 function createWorkerFigure(shirtColor, hairColor) {
   const g = new THREE.Group();
-  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.65 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.75 });
-  const bootMat  = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
-  const skinMat  = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
-  const vestMat  = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.6 });
-  const stripeMat= new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfef08a, emissiveIntensity: 0.15 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.7 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.8 });
+  const bootMat  = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+  const skinMat  = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.65 });
+  const vestMat  = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.65 });
+  const stripeMat= new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfef08a, emissiveIntensity: 0.1 });
   const hairMat  = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.8 });
 
-  // Safety Boots & Blue Coverall Trousers
   for (const side of [-1, 1]) {
     const boot = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.14, 0.28), bootMat);
     boot.position.set(side * 0.13, 0.07, 0.04);
@@ -658,7 +718,6 @@ function createWorkerFigure(shirtColor, hairColor) {
     g.add(leg);
   }
 
-  // Torso + High-Vis Safety Vest
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.72, 0.3), shirtMat);
   torso.position.set(0, 1.06, 0);
   torso.castShadow = true;
@@ -673,7 +732,6 @@ function createWorkerFigure(shirtColor, hairColor) {
   stripe.position.set(0, 0.96, 0);
   g.add(stripe);
 
-  // Articulated Arms
   const leftArmPivot = new THREE.Group();
   leftArmPivot.position.set(-0.34, 1.34, 0);
   const lSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.34, 0.16), shirtMat);
@@ -694,7 +752,6 @@ function createWorkerFigure(shirtColor, hairColor) {
   rightArmPivot.add(rSleeve, rForearm);
   g.add(rightArmPivot);
 
-  // Head, Eyes, Hair & Yellow Safety Helmet
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 18), skinMat);
   head.position.set(0, 1.66, 0);
   head.castShadow = true;
@@ -713,7 +770,7 @@ function createWorkerFigure(shirtColor, hairColor) {
 
   const helmet = new THREE.Mesh(
     new THREE.SphereGeometry(0.235, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 })
+    new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45 })
   );
   helmet.position.set(0, 1.72, 0);
   g.add(helmet);
@@ -729,23 +786,19 @@ function buildProductMesh(stage) {
   const glassColor = 0x0f172a;
 
   if (stage === -1) {
-    // Raw Flat Steel Sheet
-    addBox(g, 1.35, 0.08, 0.95, steelColor, 0, 0.05, 0, 0.4, 0.5);
+    addBox(g, 1.35, 0.08, 0.95, steelColor, 0, 0.05, 0, 0.45, 0.45);
   } else if (stage === 0) {
-    // After Cutting: Precision-cut oven panels stacked cleanly
-    addBox(g, 1.15, 0.07, 0.85, 0xcbd5e1, 0, 0.04, 0, 0.3, 0.5);
-    addBox(g, 1.05, 0.07, 0.8, 0x94a3b8, 0.04, 0.12, 0, 0.3, 0.5);
-    addBox(g, 0.88, 0.06, 0.7, 0xf8fafc, -0.04, 0.19, 0, 0.3, 0.5);
+    addBox(g, 1.15, 0.07, 0.85, 0xcbd5e1, 0, 0.04, 0, 0.35, 0.45);
+    addBox(g, 1.05, 0.07, 0.8, 0x94a3b8, 0.04, 0.12, 0, 0.35, 0.45);
+    addBox(g, 0.88, 0.06, 0.7, 0xf8fafc, -0.04, 0.19, 0, 0.35, 0.45);
   } else if (stage === 1) {
-    // After Assembly: Formed Oven Body + Glass Door + Handle
-    addBox(g, 1.05, 1.05, 0.88, 0xf8fafc, 0, 0.53, 0, 0.35, 0.4);
-    addBox(g, 0.86, 0.7, 0.06, glassColor, 0, 0.46, 0.45, 0.2);
+    addBox(g, 1.05, 1.05, 0.88, 0xf8fafc, 0, 0.53, 0, 0.4, 0.35);
+    addBox(g, 0.86, 0.7, 0.06, glassColor, 0, 0.46, 0.45, 0.25);
     addBox(g, 0.68, 0.05, 0.08, 0x64748b, 0, 0.76, 0.5);
     addBox(g, 1.05, 0.2, 0.06, darkColor, 0, 0.95, 0.45);
   } else if (stage === 2) {
-    // After Electrical: Oven Body + Knobs + Glowing Heating Coils
-    addBox(g, 1.05, 1.05, 0.88, 0xf8fafc, 0, 0.53, 0, 0.35, 0.4);
-    addBox(g, 0.86, 0.7, 0.06, 0x334155, 0, 0.46, 0.45, 0.2);
+    addBox(g, 1.05, 1.05, 0.88, 0xf8fafc, 0, 0.53, 0, 0.4, 0.35);
+    addBox(g, 0.86, 0.7, 0.06, 0x334155, 0, 0.46, 0.45, 0.25);
     addBox(g, 0.68, 0.05, 0.08, 0x94a3b8, 0, 0.76, 0.5);
     addBox(g, 1.05, 0.2, 0.06, darkColor, 0, 0.95, 0.45);
     for (let i = -1; i <= 1; i++) {
@@ -753,14 +806,13 @@ function buildProductMesh(stage) {
     }
     const coil = new THREE.Mesh(
       new THREE.BoxGeometry(0.64, 0.07, 0.04),
-      new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.95 })
+      new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.9 })
     );
     coil.position.set(0, 0.32, 0.48);
     g.add(coil);
   } else if (stage === 3) {
-    // After Testing: Quality Approved Green LED Badge
-    addBox(g, 1.05, 1.05, 0.88, 0xf8fafc, 0, 0.53, 0, 0.35, 0.4);
-    addBox(g, 0.86, 0.7, 0.06, 0x1e293b, 0, 0.46, 0.45, 0.2);
+    addBox(g, 1.05, 1.05, 0.88, 0xf8fafc, 0, 0.53, 0, 0.4, 0.35);
+    addBox(g, 0.86, 0.7, 0.06, 0x1e293b, 0, 0.46, 0.45, 0.25);
     addBox(g, 0.68, 0.05, 0.08, 0x94a3b8, 0, 0.76, 0.5);
     addBox(g, 1.05, 0.2, 0.06, darkColor, 0, 0.95, 0.45);
     for (let i = -1; i <= 1; i++) {
@@ -773,7 +825,6 @@ function buildProductMesh(stage) {
     passLed.position.set(0.4, 0.95, 0.5);
     g.add(passLed);
   } else if (stage === 4) {
-    // After Packaging: Sealed Cardboard Shipping Box
     addBox(g, 1.2, 1.2, 1.02, 0xd4a373, 0, 0.6, 0, 0.8);
     addBox(g, 1.22, 0.05, 0.15, 0xfefae0, 0, 1.2, 0);
     addBox(g, 0.15, 1.21, 1.04, 0xfefae0, 0, 0.6, 0);
@@ -1042,12 +1093,12 @@ function finishGame() {
   const userTotalCost = Math.round(state.laborCost + state.repairCost);
   const userTotalTime = Math.round(state.simMinutes * 10) / 10;
 
-  // Calibrated Benchmark Scenarios for 10 Ovens
-  const lowestCostBenchmark = { cost: 165, time: 86.0 };
-  const fastestBenchmark    = { cost: 280, time: 64.0 };
+  // True mathematical benchmarks computed from all 2,520 possible worker permutations
+  const lowestCostBenchmark = BENCHMARKS.bestCostRun;
+  const fastestBenchmark    = BENCHMARKS.bestTimeRun;
 
-  const costScore = computeScorePercent(userTotalCost, lowestCostBenchmark.cost, 460);
-  const timeScore = computeScorePercent(userTotalTime, fastestBenchmark.time, 102.0);
+  const costScore = computeScorePercent(userTotalCost, lowestCostBenchmark.cost, BENCHMARKS.worstCost);
+  const timeScore = computeScorePercent(userTotalTime, fastestBenchmark.time, BENCHMARKS.worstTime);
 
   const costBarColor = costScore >= 80 ? "#16a34a" : costScore >= 60 ? "#eab308" : "#ea580c";
   const timeBarColor = timeScore >= 80 ? "#16a34a" : timeScore >= 60 ? "#eab308" : "#ea580c";
@@ -1082,14 +1133,14 @@ function finishGame() {
       <div class="compare-metric"><span>Downtime:</span><b>${state.downtimeMinutes} min</b></div>
     </div>
     <div class="compare-card">
-      <span>Benchmark A</span>
+      <span>Theoretical Best Cost</span>
       <h3>Lowest Cost Setup</h3>
       <div class="compare-metric"><span>Total Cost:</span><b>$${lowestCostBenchmark.cost}</b></div>
       <div class="compare-metric"><span>Total Time:</span><b>${lowestCostBenchmark.time} min</b></div>
       <div class="compare-metric"><span>Target:</span><b>100% Cost</b></div>
     </div>
     <div class="compare-card">
-      <span>Benchmark B</span>
+      <span>Theoretical Best Speed</span>
       <h3>Fastest Line Setup</h3>
       <div class="compare-metric"><span>Total Cost:</span><b>$${fastestBenchmark.cost}</b></div>
       <div class="compare-metric"><span>Total Time:</span><b>${fastestBenchmark.time} min</b></div>
@@ -1105,8 +1156,8 @@ function finishGame() {
 
   document.getElementById("resultSummary").innerHTML = `
     <b>Overall Rating:</b> ${verdict} (Combined Efficiency: <b>${avgScore}%</b>)<br>
-    <b>Cost Breakdown:</b> Labor <b>$${Math.round(state.laborCost)}</b> + Repairs <b>$${state.repairCost}</b> = <b>$${userTotalCost}</b> (Cost Score: <b>${costScore}%</b> vs. $${lowestCostBenchmark.cost} best).<br>
-    <b>Time Analysis:</b> Completed 10 ovens in <b>${userTotalTime} min</b> including <b>${state.downtimeMinutes} min</b> downtime (Time Score: <b>${timeScore}%</b> vs. ${fastestBenchmark.time} min best).
+    <b>Cost Breakdown:</b> Labor <b>$${Math.round(state.laborCost)}</b> + Repairs <b>$${state.repairCost}</b> = <b>$${userTotalCost}</b> (Cost Score: <b>${costScore}%</b> vs. $${lowestCostBenchmark.cost} theoretical best).<br>
+    <b>Time Analysis:</b> Completed 10 ovens in <b>${userTotalTime} min</b> including <b>${state.downtimeMinutes} min</b> downtime (Time Score: <b>${timeScore}%</b> vs. ${fastestBenchmark.time} min theoretical best).
   `;
 
   document.getElementById("resultModal").classList.add("show");
@@ -1119,7 +1170,6 @@ function animate() {
   const dt = rawDt * speedMultiplier;
   const elapsedTotal = clock.getElapsedTime();
 
-  // Worker arm motion when operating
   workerMeshes.forEach((wObj, idx) => {
     if (!wObj.group.visible) return;
     if (state.running && !state.paused && activeProduct.isProcessing && (activeProduct.stageTransformed + 1) === idx) {
@@ -1132,16 +1182,23 @@ function animate() {
   });
 
   if (state.running && !state.paused && !state.finished) {
-    conveyorRollers.forEach(r => { r.rotation.z -= dt * 3.5; });
+    // Gentle belt stripe movement (only while conveyor is advancing)
+    if (!activeProduct.isProcessing) {
+      beltStripes.forEach(s => {
+        s.offset = (s.offset + dt * BELT_SPEED) % s.len;
+        const ratio = s.offset / s.len;
+        s.mesh.position.x = s.a.x + (s.b.x - s.a.x) * ratio;
+        s.mesh.position.z = s.a.z + (s.b.z - s.a.z) * ratio;
+      });
+    }
 
-    // 1 real sec = 0.32 simulated minutes at 1x
-    const simStep = dt * 0.32;
+    const simStep = dt * SIM_RATE;
     state.simMinutes += simStep;
     const hourlySum = assignments.reduce((acc, wId) => acc + WORKERS[wId].salary, 0);
     state.laborCost += hourlySum * (simStep / 60);
 
     if (!activeProduct.isProcessing) {
-      activeProduct.dist += dt * 4.6;
+      activeProduct.dist += dt * BELT_SPEED;
       const p = getPositionAtDistance(activeProduct.dist);
       if (activeProduct.mesh) {
         activeProduct.mesh.position.set(p.x, 1.0, p.z);
@@ -1175,14 +1232,13 @@ function animate() {
       const worker = WORKERS[assignments[currentStage]];
       const fit = getStationRating(worker, currentStage);
       const speedFactor = 0.55 + (fit * 0.19);
-      const requiredProcessTime = 1.05;
 
       activeProduct.processingTimer += dt * speedFactor;
 
       const arm = robotArms[currentStage];
       if (arm) arm.rotation.y = Math.sin(activeProduct.processingTimer * 8) * 0.45;
 
-      if (activeProduct.processingTimer >= requiredProcessTime) {
+      if (activeProduct.processingTimer >= BASE_PROCESS_TIME) {
         if (arm) arm.rotation.y = 0;
         updateProductVisual(currentStage);
         activeProduct.isProcessing = false;
