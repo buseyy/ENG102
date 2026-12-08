@@ -8,7 +8,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
-  --bg: #93c5fd;
+  --bg: #7dd3fc;
   --surface: rgba(255, 255, 255, 0.95);
   --ink: #1e293b;
   --muted: #64748b;
@@ -34,7 +34,7 @@ html, body {
   position: fixed; top: 16px; left: 20px; right: 20px;
   display: flex; align-items: center; justify-content: space-between;
   background: var(--surface); backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 14px;
   padding: 12px 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
   z-index: 5; gap: 16px; flex-wrap: wrap;
 }
@@ -60,7 +60,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .hud-bottom {
   position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
   display: flex; gap: 10px; background: var(--surface);
-  backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.85);
   padding: 10px 14px; border-radius: 14px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); z-index: 5;
   max-width: 96vw; overflow-x: auto;
@@ -86,7 +86,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Top Guide Pill */
 .toast-guide {
   position: fixed; top: 84px; left: 50%; transform: translateX(-50%);
-  background: rgba(30, 41, 59, 0.9); color: #fff; padding: 8px 18px;
+  background: rgba(30, 41, 59, 0.92); color: #fff; padding: 8px 18px;
   border-radius: 20px; font-size: 12px; font-weight: 600;
   box-shadow: 0 4px 12px rgba(0,0,0,0.14); z-index: 4; pointer-events: none;
 }
@@ -259,11 +259,6 @@ const STATIONS = [
   { id: 4, name: "5. Packaging",  short: "Packaging",  skills: [5, 2], pos: { x: 4.5, z: 6.5 },  workerPos: { x: 3.1, z: 8.1 },   desc: "Approved ovens are boxed and sealed for shipping." }
 ];
 
-// Pareto-balanced roster:
-// - Alex ($42/hr) has 5+2 in Cutting (3.5 avg), matching Zoe ($27/hr) who has 3+4 (3.5 avg)!
-// - Maya ($45/hr) excels in both Cutting (4+4) and Assembly (4+5) — forcing a choice.
-// - Noah ($46/hr) excels in both Electrical (5+4) and Testing (4+5) — forcing a choice.
-// - Ethan ($31/hr) has 5+4 in Packaging and 3+4 in Assembly — strong dual-station value.
 const WORKERS = [
   { id: 0, name: "Alex Morgan",  salary: 42, skills: [5, 2, 3, 1, 2, 2], shirt: 0x0284c7, hair: 0x1e293b },
   { id: 1, name: "Maya Chen",    salary: 45, skills: [4, 4, 5, 3, 2, 2], shirt: 0x0369a1, hair: 0x0f172a },
@@ -274,7 +269,6 @@ const WORKERS = [
   { id: 6, name: "Leo Garcia",   salary: 20, skills: [3, 3, 3, 3, 3, 3], shirt: 0x334155, hair: 0x451a03 }
 ];
 
-// 5 Distinct Fault Types — guaranteed never to repeat within the same run
 const FAULT_TYPES = [
   {
     title: "Optical Sensor Calibration Drift",
@@ -481,20 +475,22 @@ let robotArms = [];
 let beltStripes = [];
 let clock = new THREE.Clock();
 
+const CAMERA_FRUSTUM = 11.4;
+
 function initScene() {
   const container = document.getElementById("canvas-container");
   scene = new THREE.Scene();
-  // Soft, calm pastel sky-blue background
-  scene.background = new THREE.Color(0x93c5fd);
+  // Seamless soft ice-blue background matching the floor
+  scene.background = new THREE.Color(0x7dd3fc);
 
   const aspect = window.innerWidth / window.innerHeight;
-  const frustum = 15.2;
   camera = new THREE.OrthographicCamera(
-    -frustum * aspect, frustum * aspect,
-    frustum, -frustum, 0.1, 120
+    -CAMERA_FRUSTUM * aspect, CAMERA_FRUSTUM * aspect,
+    CAMERA_FRUSTUM, -CAMERA_FRUSTUM, 0.1, 120
   );
-  camera.position.set(20, 21, 22);
-  camera.lookAt(-1.5, 0.5, 0.2);
+  // Zoomed in closer so conveyor belt, machines, and labels fill the screen nicely
+  camera.position.set(17, 18, 19);
+  camera.lookAt(-1.8, 0.4, 0.1);
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -506,7 +502,6 @@ function initScene() {
   raycaster = new THREE.Raycaster();
   mouse = new THREE.Vector2();
 
-  // Balanced studio lighting so the blue floor never washes out to white
   const hemi = new THREE.HemisphereLight(0xf8fafc, 0x3b82f6, 0.85);
   scene.add(hemi);
 
@@ -553,38 +548,43 @@ function addCyl(parent, r, h, color, x, y, z, rx = 0, rz = 0) {
 
 function makeLabelSprite(text) {
   const canvas = document.createElement("canvas");
-  canvas.width = 512; canvas.height = 128;
+  canvas.width = 640; canvas.height = 160;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
   ctx.beginPath();
-  ctx.roundRect(36, 18, 440, 92, 18);
+  ctx.roundRect(24, 16, 592, 128, 24);
   ctx.fill();
-  ctx.strokeStyle = "#eab308";
-  ctx.lineWidth = 5;
+
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 7;
   ctx.stroke();
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "bold 38px Inter, Arial, sans-serif";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 54px Inter, Arial, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(text, 256, 77);
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 320, 82);
 
   const tex = new THREE.CanvasTexture(canvas);
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+  tex.minFilter = THREE.LinearFilter;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(3.2, 0.8, 1);
+  sprite.scale.set(4.8, 1.2, 1);
   return sprite;
 }
 
 function buildFactoryEnvironment() {
-  // Soft Ice-Blue Matte Factory Floor (zero white glare, zero grid lines)
+  // Large seamless soft ice-blue floor covering the entire viewport
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(80, 70),
+    new THREE.PlaneGeometry(180, 180),
     new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.95, metalness: 0.0 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // Slightly deeper soft-blue work zone mat under the production line
+  // Subtle deeper soft-blue work zone mat directly under the assembly line
   const zonePad = new THREE.Mesh(
     new THREE.PlaneGeometry(34, 21),
     new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.95, metalness: 0.0 })
@@ -603,19 +603,19 @@ function buildFactoryEnvironment() {
     const midZ = (a.z + b.z) / 2;
     const isHorizontal = Math.abs(b.x - a.x) > Math.abs(b.z - a.z);
 
-    const w = isHorizontal ? len + 1.4 : 1.45;
-    const d = isHorizontal ? 1.45 : len + 1.4;
-    addBox(scene, w, 0.24, d, 0x334155, midX, 0.82, midZ, 0.65, 0.2);
-    addBox(scene, isHorizontal ? len + 1.2 : 1.16, 0.06, isHorizontal ? 1.16 : len + 1.2, 0x1e293b, midX, 0.96, midZ, 0.85, 0.05);
+    const w = isHorizontal ? len + 1.5 : 1.55;
+    const d = isHorizontal ? 1.55 : len + 1.5;
+    addBox(scene, w, 0.26, d, 0x334155, midX, 0.82, midZ, 0.65, 0.2);
+    addBox(scene, isHorizontal ? len + 1.3 : 1.26, 0.06, isHorizontal ? 1.26 : len + 1.3, 0x1e293b, midX, 0.96, midZ, 0.85, 0.05);
 
     const count = Math.max(1, Math.floor(len / 2.8));
     for (let s = 0; s < count; s++) {
       const distOffset = (s / count) * len;
       const stripe = addBox(
         scene,
-        isHorizontal ? 0.12 : 0.92,
+        isHorizontal ? 0.13 : 1.0,
         0.015,
-        isHorizontal ? 0.92 : 0.12,
+        isHorizontal ? 1.0 : 0.13,
         0x475569,
         midX, 0.995, midZ, 0.9, 0.0
       );
@@ -626,8 +626,8 @@ function buildFactoryEnvironment() {
     for (let l = 0; l <= legCount; l++) {
       const lx = a.x + ((b.x - a.x) * l) / legCount;
       const lz = a.z + ((b.z - a.z) * l) / legCount;
-      addBox(scene, 0.14, 0.78, 0.14, 0x475569, lx - 0.5, 0.39, lz - 0.5);
-      addBox(scene, 0.14, 0.78, 0.14, 0x475569, lx + 0.5, 0.39, lz + 0.5);
+      addBox(scene, 0.15, 0.78, 0.15, 0x475569, lx - 0.52, 0.39, lz - 0.52);
+      addBox(scene, 0.15, 0.78, 0.15, 0x475569, lx + 0.52, 0.39, lz + 0.52);
     }
   }
 
@@ -668,24 +668,24 @@ function buildFactoryEnvironment() {
     scene.add(g);
     machineGroups.push(g);
 
-    addBox(g, 2.35, 2.05, 1.75, 0xeab308, 0, 1.08, 0, 0.65, 0.15);
-    addBox(g, 2.42, 0.24, 1.82, 0xc2410c, 0, 0.12, 0, 0.7);
-    addBox(g, 1.35, 0.95, 0.1, 0x1e293b, 0, 1.15, 0.85, 0.5);
+    addBox(g, 2.45, 2.1, 1.8, 0xeab308, 0, 1.1, 0, 0.65, 0.15);
+    addBox(g, 2.52, 0.24, 1.88, 0xc2410c, 0, 0.12, 0, 0.7);
+    addBox(g, 1.4, 0.98, 0.1, 0x1e293b, 0, 1.15, 0.88, 0.5);
 
-    addBox(g, 1.25, 0.72, 0.12, 0xf1f5f9, 0, 2.55, 0);
-    addBox(g, 1.1, 0.56, 0.14, 0x0284c7, 0, 2.55, 0.01);
+    addBox(g, 1.28, 0.74, 0.12, 0xf1f5f9, 0, 2.58, 0);
+    addBox(g, 1.12, 0.58, 0.14, 0x0284c7, 0, 2.58, 0.01);
 
-    addCyl(g, 0.04, 0.55, 0x475569, 0.92, 2.35, 0.65);
+    addCyl(g, 0.04, 0.55, 0x475569, 0.96, 2.38, 0.68);
     const lightMat = new THREE.MeshStandardMaterial({
       color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.35
     });
     const lightMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.28, 16), lightMat);
-    lightMesh.position.set(0.92, 2.62, 0.65);
+    lightMesh.position.set(0.96, 2.65, 0.68);
     g.add(lightMesh);
     signalLights.push(lightMesh);
 
     const armPivot = new THREE.Group();
-    armPivot.position.set(-0.6, 2.1, 0.35);
+    armPivot.position.set(-0.62, 2.12, 0.36);
     g.add(armPivot);
     addCyl(armPivot, 0.26, 0.25, 0xc2410c, 0, 0.12, 0);
     const upperArm = addBox(armPivot, 0.22, 1.0, 0.22, 0xd97706, 0, 0.58, 0.24, 0.6);
@@ -695,8 +695,9 @@ function buildFactoryEnvironment() {
     addBox(armPivot, 0.28, 0.14, 0.28, 0x334155, 0, 0.64, 1.28);
     robotArms.push(armPivot);
 
+    // Large, crisp readable Station Label above each machine
     const label = makeLabelSprite(st.name);
-    label.position.set(0, 3.65, 0);
+    label.position.set(0, 3.85, 0);
     g.add(label);
 
     const workerObj = createWorkerFigure(0x0284c7, 0x1e293b);
@@ -999,11 +1000,10 @@ function onCanvasClick(e) {
 
 function onResize() {
   const aspect = window.innerWidth / window.innerHeight;
-  const frustum = 15.2;
-  camera.left = -frustum * aspect;
-  camera.right = frustum * aspect;
-  camera.top = frustum;
-  camera.bottom = -frustum;
+  camera.left = -CAMERA_FRUSTUM * aspect;
+  camera.right = CAMERA_FRUSTUM * aspect;
+  camera.top = CAMERA_FRUSTUM;
+  camera.bottom = -CAMERA_FRUSTUM;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
@@ -1015,7 +1015,6 @@ function maybeTriggerBreakdown(stationIdx) {
 
   const worker = WORKERS[assignments[stationIdx]];
   const avgSkill = getStationRating(worker, stationIdx);
-  // Lower dual-skill average increases fault probability per step
   const faultChance = Math.max(0.012, (5.2 - avgSkill) * 0.023);
 
   if (Math.random() < faultChance) {
@@ -1028,7 +1027,6 @@ function maybeTriggerBreakdown(stationIdx) {
     signalLights[stationIdx].material.color.setHex(0xdc2626);
     signalLights[stationIdx].material.emissive.setHex(0xdc2626);
 
-    // Pick a random fault that has NOT occurred yet in this run
     const availableIndices = FAULT_TYPES.map((_, i) => i).filter(i => !state.usedFaultIndices.includes(i));
     const chosenIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
     state.usedFaultIndices.push(chosenIdx);
