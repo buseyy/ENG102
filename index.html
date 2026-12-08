@@ -1,901 +1,917 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OvenWorks Factory Simulator</title>
+<title>OvenWorks — Isometric Production Line Simulator</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-:root{
- --bg:#e9edf0;--panel:#fff;--ink:#26343b;--muted:#75838a;
- --orange:#e8782d;--orange2:#f49a55;--green:#29976d;
- --red:#d94c43;--line:#dce2e5;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root {
+  --bg: #f1f4f7;
+  --surface: rgba(255, 255, 255, 0.94);
+  --ink: #1e293b;
+  --muted: #64748b;
+  --orange: #f26b21;
+  --orange-hover: #d95814;
+  --blue: #2563eb;
+  --green: #16a34a;
+  --red: #dc2626;
+  --line: #e2e8f0;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
-button{font:inherit;cursor:pointer;border:0}
-button:disabled{opacity:.4;cursor:not-allowed}
-.app{max-width:1600px;margin:auto;padding:16px}
-.topbar{
- display:flex;align-items:center;justify-content:space-between;
- gap:12px;background:white;padding:13px 20px;border:1px solid var(--line);
- border-radius:12px;margin-bottom:14px;flex-wrap:wrap
+* { box-sizing: border-box; user-select: none; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  overflow: hidden; background: var(--bg);
+  font-family: 'Inter', sans-serif; color: var(--ink);
 }
-.brand{font-size:19px;font-weight:900;letter-spacing:1px}
-.brand span{color:var(--orange)}
-.top-info{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.top-stat{font-size:12px;color:var(--muted)}
-.top-stat b{display:block;color:var(--ink);font-size:15px;margin-top:3px}
-.pill{padding:7px 11px;background:#f1f3f4;border-radius:6px;font-size:11px;font-weight:800}
-.status{color:var(--green)}
-button.primary{background:var(--orange);color:white;padding:11px 17px;border-radius:7px;font-weight:800}
-button.primary:hover{background:#d76822}
-button.secondary{background:#e9edef;color:#34434a;padding:10px 14px;border-radius:7px;font-weight:700}
-button.danger{background:var(--red);color:white;padding:10px 14px;border-radius:7px;font-weight:700}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px}
-.factory-card,.side-card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.factory-heading{padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.factory-heading h2{font-size:17px;margin:0}
-.factory-heading p{font-size:11px;color:var(--muted);margin:5px 0 0}
-#factoryCanvas{height:570px;width:100%;background:#dce5e8;position:relative}
-#factoryCanvas canvas{display:block;width:100%;height:100%}
-.factory-legend{display:flex;gap:15px;flex-wrap:wrap;padding:12px 17px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
-.legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.side-card{padding:16px}
-.side-card h3{font-size:14px;margin:0 0 13px}
-.side-card+.side-card{margin-top:12px}
-.station-list{display:grid;gap:7px}
-.station-row{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
-.station-row.active{border-color:var(--orange);background:#fff7f1}
-.station-row.done{background:#f0faf5;border-color:#b5dfca}
-.station-row small{display:block;color:var(--muted);margin-top:4px}
-.station-state{font-size:10px;font-weight:800;color:var(--muted)}
-.station-row.active .station-state{color:var(--orange)}
-.station-row.done .station-state{color:var(--green)}
-.progress{height:7px;background:#e9edef;border-radius:10px;overflow:hidden;margin-top:12px}
-.progress div{height:100%;width:0;background:var(--orange);transition:width .2s}
-.product-info{font-size:12px;line-height:1.9;color:var(--muted)}
-.product-info b{color:var(--ink)}
-.worker-duty{font-size:11px;line-height:2;color:#58666d}
-.worker-duty b{color:var(--ink)}
-.bottom-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
-.metric{background:white;border:1px solid var(--line);border-radius:10px;padding:13px 15px}
-.metric span{font-size:10px;color:var(--muted);font-weight:700}
-.metric strong{display:block;font-size:20px;margin-top:6px}
-.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.overlay{
- position:fixed;inset:0;background:#15232c88;z-index:10;
- display:none;align-items:center;justify-content:center;padding:15px;
+#canvas-container {
+  position: fixed; inset: 0; width: 100%; height: 100%;
 }
-.overlay.show{display:flex}
-.modal{
- width:min(650px,100%);max-height:90vh;overflow:auto;
- background:white;border-radius:13px;padding:23px;
- box-shadow:0 20px 60px #0004
+
+/* Top Minimal HUD */
+.hud-top {
+  position: fixed; top: 18px; left: 20px; right: 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface); backdrop-filter: blur(10px);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  z-index: 5; gap: 16px; flex-wrap: wrap;
 }
-.modal h2{font-size:21px;margin:0 0 7px}
-.modal p{font-size:12px;color:var(--muted);line-height:1.6}
-.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.close{background:#edf0f2;border-radius:50%;width:31px;height:31px;font-size:19px}
-.material-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-.material-option{border:2px solid var(--line);padding:14px;border-radius:9px;text-align:left;background:white;color:var(--ink)}
-.material-option.selected{border-color:var(--orange);background:#fff7f1}
-.material-option b{display:block;font-size:13px}
-.material-option strong{display:block;font-size:20px;margin:12px 0 5px}
-.material-option small{font-size:10px;color:var(--muted);line-height:1.5}
-.worker-options{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}
-.worker-option{border:1px solid var(--line);border-radius:9px;padding:12px;background:white;text-align:left;color:var(--ink)}
-.worker-option:hover{border-color:var(--orange)}
-.worker-option.selected{border:2px solid var(--orange);background:#fff7f1;padding:11px}
-.worker-option:disabled{opacity:.35}
-.worker-top{display:flex;justify-content:space-between;gap:8px}
-.worker-name{font-weight:800;font-size:12px}
-.salary{font-size:11px;color:var(--orange);font-weight:800}
-.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}
-.skill{background:#f0f3f4;padding:6px;border-radius:5px;font-size:9px;color:#64727a}
-.skill b{display:block;color:var(--orange);font-size:13px;margin-top:3px}
-.modal-actions{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
-.event-icon{font-size:30px;margin-bottom:10px}
-.event-buttons{display:grid;gap:8px;margin-top:15px}
-.event-buttons button{text-align:left}
-.notice{font-size:11px;color:var(--muted);margin-top:9px}
-.report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
-.report-item{padding:13px;background:#f2f5f6;border-radius:8px}
-.report-item span{font-size:10px;color:var(--muted)}
-.report-item b{display:block;font-size:19px;margin-top:6px}
-.report-breakdown{line-height:2.2;font-size:13px;margin-top:18px}
-.report-breakdown span{float:right;font-weight:800}
-.hidden{display:none!important}
-@media(max-width:900px){
- .layout{grid-template-columns:1fr}
- #factoryCanvas{height:460px}
- .bottom-metrics{grid-template-columns:repeat(2,1fr)}
+.brand { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+.brand span { color: var(--orange); }
+.hud-stats { display: flex; gap: 28px; align-items: center; }
+.stat { display: flex; flex-direction: column; }
+.stat small { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.stat b { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+.hud-actions { display: flex; gap: 10px; align-items: center; }
+button {
+  font: inherit; cursor: pointer; border: none; border-radius: 9px;
+  font-weight: 700; font-size: 13px; transition: all 0.15s ease;
 }
-@media(max-width:550px){
- .app{padding:8px}
- .topbar{padding:12px}
- #factoryCanvas{height:360px}
- .material-options{grid-template-columns:1fr}
- .worker-options{grid-template-columns:1fr}
- .report-grid{grid-template-columns:repeat(2,1fr)}
- .top-info{gap:10px}
- .metric strong{font-size:17px}
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--orange); color: #fff; padding: 10px 18px; }
+.btn-primary:hover:not(:disabled) { background: var(--orange-hover); transform: translateY(-1px); }
+.btn-secondary { background: #e2e8f0; color: var(--ink); padding: 10px 14px; }
+.btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+
+/* Bottom Station Bar */
+.hud-bottom {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px; background: var(--surface);
+  backdrop-filter: blur(10px); border: 1px solid var(--line);
+  padding: 10px 14px; border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07); z-index: 5;
+  max-width: 95vw; overflow-x: auto;
+}
+.station-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: #fff;
+  cursor: pointer; transition: 0.15s; min-width: 155px;
+}
+.station-chip:hover { border-color: var(--orange); }
+.station-chip.staffed { border-color: #bbf7d0; background: #f0fdf4; }
+.station-chip.broken { border-color: var(--red); background: #fef2f2; animation: pulse 1s infinite; }
+.chip-dot { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0; }
+.station-chip.staffed .chip-dot { background: var(--green); }
+.station-chip.broken .chip-dot { background: var(--red); }
+.chip-info { text-align: left; }
+.chip-info strong { display: block; font-size: 12px; }
+.chip-info span { display: block; font-size: 11px; color: var(--muted); }
+
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+/* Top Guide Pill */
+.toast-guide {
+  position: fixed; top: 88px; left: 50%; transform: translateX(-50%);
+  background: #1e293b; color: #fff; padding: 8px 18px;
+  border-radius: 20px; font-size: 12px; font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12); z-index: 4; pointer-events: none;
+}
+
+/* Modals */
+.overlay {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px); display: none; align-items: center;
+  justify-content: center; padding: 16px; z-index: 20;
+}
+.overlay.show { display: flex; }
+.modal {
+  background: #fff; width: min(680px, 100%); max-height: 90vh;
+  overflow-y: auto; border-radius: 16px; padding: 24px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+}
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.modal-header h2 { margin: 0; font-size: 20px; }
+.modal-header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.close-btn { background: #f1f5f9; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; color: var(--ink); }
+
+.worker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.worker-card {
+  border: 1.5px solid var(--line); border-radius: 12px; padding: 12px;
+  background: #fff; text-align: left; display: flex; flex-direction: column; gap: 8px;
+}
+.worker-card:hover:not(:disabled) { border-color: var(--orange); background: #fffaf5; }
+.worker-card.selected { border-color: var(--orange); background: #fff7ed; }
+.worker-card:disabled { opacity: 0.4; }
+.w-head { display: flex; justify-content: space-between; align-items: center; }
+.w-name { font-weight: 800; font-size: 14px; }
+.w-cost { font-weight: 800; font-size: 13px; color: var(--orange); background: #ffedd5; padding: 3px 8px; border-radius: 6px; }
+.w-skills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.w-skill {
+  background: #f8fafc; border-radius: 6px; padding: 5px 2px;
+  text-align: center; font-size: 9px; color: var(--muted);
+}
+.w-skill.highlight { background: #eff6ff; color: var(--blue); font-weight: 700; border: 1px solid #bfdbfe; }
+.w-skill b { display: block; font-size: 12px; color: var(--ink); margin-top: 2px; }
+.w-note { font-size: 11px; color: var(--muted); }
+
+.event-choices { display: grid; gap: 10px; margin-top: 16px; }
+.choice-btn {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 11px;
+  background: #fff; text-align: left;
+}
+.choice-btn:hover { border-color: var(--orange); background: #fffaf5; }
+.choice-btn strong { display: block; font-size: 14px; color: var(--ink); }
+.choice-btn small { font-size: 12px; color: var(--muted); }
+.choice-badge { font-weight: 800; font-size: 13px; color: var(--orange); }
+
+/* Comparative Result Screen */
+.compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+.compare-card {
+  border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; background: #f8fafc;
+}
+.compare-card.user { border-color: var(--orange); background: #fff7ed; }
+.compare-card span { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.compare-card h3 { margin: 6px 0 10px; font-size: 15px; }
+.compare-metric { font-size: 13px; margin-top: 6px; display: flex; justify-content: space-between; }
+.summary-box { background: #f1f5f9; padding: 14px; border-radius: 10px; font-size: 13px; line-height: 1.7; }
+
+@media (max-width: 640px) {
+  .worker-grid, .compare-grid { grid-template-columns: 1fr; }
+  .hud-stats { gap: 14px; }
 }
 </style>
 </head>
 <body>
 
-<div class="app">
- <header class="topbar">
-  <div class="brand">OVEN<span>WORKS</span></div>
-  <div class="top-info">
-   <div class="top-stat">PRODUCTION <b id="topUnits">0 / 10 ovens</b></div>
-   <div class="top-stat">FACTORY TIME <b id="topTime">00:00</b></div>
-   <div class="top-stat">TOTAL COST <b id="topCost">$0</b></div>
-   <span class="pill status" id="topStatus">PLANNING</span>
+<div id="canvas-container"></div>
+
+<!-- Top Status Bar -->
+<header class="hud-top">
+  <div class="brand">🏭 OVEN<span>WORKS</span></div>
+  <div class="hud-stats">
+    <div class="stat"><small>Finished Ovens</small><b id="hudUnits">0 / 10</b></div>
+    <div class="stat"><small>Production Time</small><b id="hudTime">00:00</b></div>
+    <div class="stat"><small>Total Cost</small><b id="hudCost">$0</b></div>
   </div>
- </header>
-
- <main class="layout">
-  <section class="factory-card">
-   <div class="factory-heading">
-    <div>
-     <h2>Factory Floor</h2>
-     <p>Click a production machine to assign its operator.</p>
-    </div>
-    <div class="controls">
-     <button class="secondary" onclick="openMaterials()">Materials</button>
-     <button class="secondary" onclick="openReport()">Reports</button>
-    </div>
-   </div>
-   <div id="factoryCanvas"></div>
-   <div class="factory-legend">
-    <span><i class="legend-dot" style="background:#e8782d"></i>Production station</span>
-    <span><i class="legend-dot" style="background:#29976d"></i>Assigned worker</span>
-    <span><i class="legend-dot" style="background:#d9a84c"></i>Active product</span>
-    <span>Click a machine to manage its worker</span>
-   </div>
-  </section>
-
-  <aside>
-   <section class="side-card">
-    <h3>Production line</h3>
-    <div class="station-list" id="stationList"></div>
-    <div class="progress"><div id="overallProgress"></div></div>
-    <p class="notice" id="progressText">Assign workers to begin production.</p>
-   </section>
-
-   <section class="side-card">
-    <h3>Current production</h3>
-    <div class="product-info">
-     <div>Product: <b id="productName">Oven #1</b></div>
-     <div>Station: <b id="currentStation">Waiting</b></div>
-     <div>Material: <b id="currentMaterial">Premium Steel</b></div>
-     <div>Inventory: <b id="currentInventory">10 sets</b></div>
-    </div>
-    <div class="progress"><div id="stageProgress"></div></div>
-    <p class="notice" id="stageDescription">Select your material and assign the workers.</p>
-   </section>
-
-   <section class="side-card">
-    <h3>Workers on duty</h3>
-    <div class="worker-duty" id="workerDuty">No workers assigned yet.</div>
-   </section>
-
-   <section class="side-card">
-    <h3>Factory controls</h3>
-    <div class="controls">
-     <button class="primary" id="startBtn" onclick="startProduction()" disabled>Start production</button>
-     <button class="secondary" id="pauseBtn" onclick="togglePause()" disabled>Pause</button>
-    </div>
-    <p class="notice" id="controlNote">Choose materials and assign one qualified worker to each station.</p>
-   </section>
-  </aside>
- </main>
-
- <section class="bottom-metrics">
-  <div class="metric"><span>FINISHED OVENS</span><strong id="metricUnits">0 / 10</strong></div>
-  <div class="metric"><span>SIMULATED TIME</span><strong id="metricTime">00:00</strong></div>
-  <div class="metric"><span>PRODUCTION COST</span><strong id="metricCost">$0</strong></div>
-  <div class="metric"><span>MATERIAL INVENTORY</span><strong id="metricInventory">10 sets</strong></div>
- </section>
-</div>
-
-<!-- MATERIAL WINDOW -->
-<div class="overlay show" id="materialModal">
- <div class="modal">
-  <div class="modal-head">
-   <div><h2>Choose raw material</h2><p>Select the steel quality for your production run.</p></div>
-   <button class="close" onclick="closeMaterials()">×</button>
+  <div class="hud-actions">
+    <button class="btn-secondary" id="speedBtn" onclick="toggleSpeed()">Speed: 1x</button>
+    <button class="btn-primary" id="startBtn" onclick="startProduction()" disabled>Start Production</button>
   </div>
-  <div class="material-options">
-   <button class="material-option" id="mat-low" onclick="selectMaterial('low')">
-    <b>Standard Steel</b><strong>$420</strong>
-    <small>7 starting sets<br>Lower cost, less reliable.</small>
-   </button>
-   <button class="material-option selected" id="mat-medium" onclick="selectMaterial('medium')">
-    <b>Premium Steel</b><strong>$560</strong>
-    <small>10 starting sets<br>Balanced cost and quality.</small>
-   </button>
-   <button class="material-option" id="mat-high" onclick="selectMaterial('high')">
-    <b>Reinforced Steel</b><strong>$720</strong>
-    <small>13 starting sets<br>Higher quality and durability.</small>
-   </button>
-  </div>
-  <div class="modal-actions">
-   <span class="notice">You can change this before production starts.</span>
-   <button class="primary" onclick="closeMaterials()">Confirm material</button>
-  </div>
- </div>
-</div>
+</header>
 
-<!-- WORKER WINDOW -->
+<div class="toast-guide" id="guideBanner">Click any machine on the factory floor or a station below to assign a worker.</div>
+
+<!-- Bottom Station Bar -->
+<div class="hud-bottom" id="stationBar"></div>
+
+<!-- Worker Selection Modal -->
 <div class="overlay" id="workerModal">
- <div class="modal">
-  <div class="modal-head">
-   <div><h2 id="workerModalTitle">Assign worker</h2><p id="workerModalDesc">Choose one qualified operator for this station.</p></div>
-   <button class="close" onclick="closeWorkerModal()">×</button>
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="wModalTitle">Assign Station Operator</h2>
+        <p id="wModalDesc">Higher skill levels speed up processing at this station, but cost more per hour.</p>
+      </div>
+      <button class="close-btn" onclick="closeModal('workerModal')">×</button>
+    </div>
+    <div class="worker-grid" id="workerGrid"></div>
+    <div style="display:flex; justify-content:space-between; margin-top:16px;">
+      <button class="btn-secondary" onclick="unassignWorker()">Remove Worker</button>
+      <button class="btn-secondary" onclick="closeModal('workerModal')">Close</button>
+    </div>
   </div>
-  <div id="workerOptions" class="worker-options"></div>
-  <div class="modal-actions">
-   <button class="secondary" onclick="removeStationWorker()">Remove worker</button>
-   <button class="secondary" onclick="closeWorkerModal()">Close</button>
-  </div>
-  <p class="notice">Each station requires only one qualified worker. One worker cannot operate two stations simultaneously.</p>
- </div>
 </div>
 
-<!-- EVENT WINDOW -->
-<div class="overlay" id="eventModal">
- <div class="modal">
-  <div class="event-icon" id="eventIcon">⚠️</div>
-  <h2 id="eventTitle">Factory interruption</h2>
-  <p id="eventMessage"></p>
-  <div class="event-buttons" id="eventButtons"></div>
-  <p class="notice">Production will resume after you choose an option.</p>
- </div>
+<!-- Machine Breakdown Modal -->
+<div class="overlay" id="breakdownModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="bModalTitle">⚠️ Machine Breakdown!</h2>
+        <p id="bModalDesc">An unexpected fault stopped the line. Choose a repair response:</p>
+      </div>
+    </div>
+    <div class="event-choices" id="bChoices"></div>
+  </div>
 </div>
 
-<!-- REPORT WINDOW -->
-<div class="overlay" id="reportModal">
- <div class="modal">
-  <div class="modal-head">
-   <div><h2>Factory report</h2><p>Current production performance.</p></div>
-   <button class="close" onclick="closeReport()">×</button>
+<!-- Comparative Results Modal -->
+<div class="overlay" id="resultModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>📊 Production Complete — Performance Benchmark</h2>
+        <p>All 10 ovens have been manufactured. Compare your cost and time efficiency below:</p>
+      </div>
+    </div>
+    <div class="compare-grid" id="compareGrid"></div>
+    <div class="summary-box" id="resultSummary"></div>
+    <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+      <button class="btn-primary" onclick="location.reload()">Play Again</button>
+    </div>
   </div>
-  <div class="report-grid">
-   <div class="report-item"><span>FINISHED OVENS</span><b id="reportUnits">0</b></div>
-   <div class="report-item"><span>PRODUCTION TIME</span><b id="reportTime">00:00</b></div>
-   <div class="report-item"><span>TOTAL COST</span><b id="reportCost">$0</b></div>
-   <div class="report-item"><span>MACHINE WAIT</span><b id="reportMachineWait">0 min</b></div>
-   <div class="report-item"><span>MATERIAL WAIT</span><b id="reportMaterialWait">0 min</b></div>
-   <div class="report-item"><span>REPAIRS</span><b id="reportRepairs">$0</b></div>
-  </div>
-  <div class="report-breakdown" id="reportBreakdown"></div>
-  <div class="modal-actions"><button class="primary" onclick="closeReport()">Close report</button></div>
- </div>
-</div>
-
-<!-- FINISH WINDOW -->
-<div class="overlay" id="finishModal">
- <div class="modal">
-  <div class="event-icon">🏭</div>
-  <h2>Production completed!</h2>
-  <p>Your factory has manufactured 10 electric ovens. Here is the final production report.</p>
-  <div class="report-grid">
-   <div class="report-item"><span>FINISHED OVENS</span><b id="finalUnits">10</b></div>
-   <div class="report-item"><span>TOTAL TIME</span><b id="finalTime">00:00</b></div>
-   <div class="report-item"><span>TOTAL COST</span><b id="finalCost">$0</b></div>
-   <div class="report-item"><span>MACHINE WAIT</span><b id="finalMachineWait">0 min</b></div>
-   <div class="report-item"><span>MATERIAL WAIT</span><b id="finalMaterialWait">0 min</b></div>
-   <div class="report-item"><span>REPAIR & DELIVERY</span><b id="finalExtra">$0</b></div>
-  </div>
-  <div class="report-breakdown" id="finalBreakdown"></div>
-  <div class="modal-actions">
-   <button class="primary" onclick="location.reload()">Play again</button>
-  </div>
- </div>
 </div>
 
 <script>
 /* ---------------- DATA ---------------- */
-const workers=[
- {id:0,name:"Alex Morgan",salary:22,skills:[5,3,2,1,2,2]},
- {id:1,name:"Maya Chen",salary:24,skills:[2,3,5,4,3,2]},
- {id:2,name:"Noah Wilson",salary:21,skills:[2,5,3,2,3,1]},
- {id:3,name:"Lina Patel",salary:23,skills:[3,2,3,5,4,2]},
- {id:4,name:"Ethan Brooks",salary:20,skills:[2,3,4,2,3,5]},
- {id:5,name:"Zoe Kim",salary:25,skills:[1,2,3,4,5,3]},
- {id:6,name:"Leo Garcia",salary:22,skills:[4,4,3,3,2,3]}
+const STATIONS = [
+  { id: 0, name: "1. Cutting",   short: "Cutting",   x: -11,  desc: "Flat steel sheets are precision-cut into oven panels." },
+  { id: 1, name: "2. Assembly",  short: "Assembly",  x: -5.5, desc: "Cut panels are bent and assembled into the oven chassis." },
+  { id: 2, name: "3. Electrical",short: "Electrical",x: 0,    desc: "Heating elements, wiring, and control knobs are installed." },
+  { id: 3, name: "4. Testing",   short: "Testing",   x: 5.5,  desc: "Thermal output and electrical safety tests are performed." },
+  { id: 4, name: "5. Packaging", short: "Packaging", x: 11,   desc: "Approved ovens are boxed and sealed for shipping." }
 ];
-const skillNames=["Cutting","Forming","Assembly","Electrical","Testing","Packaging"];
-const stations=[
- {name:"Cutting",skill:0,desc:"Steel sheets are measured and cut into oven panels."},
- {name:"Forming",skill:1,extraSkill:2,desc:"Panels are bent into shape. The oven cabinet, door, racks and control panel are assembled."},
- {name:"Electric",skill:3,desc:"Heating elements, wiring and electrical controls are installed."},
- {name:"Test",skill:4,desc:"The oven undergoes electrical safety and heating tests."},
- {name:"Package",skill:5,desc:"The finished oven is protected and packed into a shipping box."}
+
+const WORKERS = [
+  { id: 0, name: "Alex Morgan",  salary: 28, skills: [5, 3, 2, 2, 2] },
+  { id: 1, name: "Maya Chen",    salary: 32, skills: [2, 5, 3, 2, 2] },
+  { id: 2, name: "Noah Wilson",  salary: 35, skills: [2, 3, 5, 4, 2] },
+  { id: 3, name: "Lina Patel",   salary: 34, skills: [2, 2, 4, 5, 3] },
+  { id: 4, name: "Ethan Brooks", salary: 26, skills: [2, 2, 2, 3, 5] },
+  { id: 5, name: "Zoe Kim",      salary: 24, skills: [4, 4, 2, 2, 3] },
+  { id: 6, name: "Leo Garcia",   salary: 22, skills: [3, 3, 3, 3, 3] }
 ];
-const materials={
- low:{name:"Standard Steel",price:420,inventory:7},
- medium:{name:"Premium Steel",price:560,inventory:10},
- high:{name:"Reinforced Steel",price:720,inventory:13}
-};
-const positions=[-10,-5,0,5,10];
-let material="medium";
-let assignments=[null,null,null,null,null];
-let selectedStation=0;
-let scene,camera,renderer,raycaster,mouse;
-let machines=[],workerFigures=[],ovenGroup=null;
-let factoryReady=false;
-let lastTime=0;
-let selectedMachineMeshes=[];
-let game={
- unit:0,stage:0,elapsed:0,duration:2.3,
- simMinutes:0,inventory:10,active:false,paused:false,
- materialCost:560,laborCost:0,repairCost:0,supplyCost:0,
- machineWait:0,materialWait:0,breakdownDone:false,
- supplyDone:false,finished:false
+
+let assignments = [null, null, null, null, null];
+let activeStationModal = 0;
+let speedMultiplier = 1;
+
+let state = {
+  running: false,
+  paused: false,
+  finished: false,
+  completedUnits: 0,
+  simMinutes: 0,
+  laborCost: 0,
+  repairCost: 0,
+  downtimeMinutes: 0,
+  breakdownsTriggered: 0,
+  brokenStation: -1
 };
 
-/* ---------------- BASIC UI ---------------- */
-function showOverlay(id){document.getElementById(id).classList.add("show")}
-function hideOverlay(id){document.getElementById(id).classList.remove("show")}
-function openMaterials(){showOverlay("materialModal")}
-function closeMaterials(){hideOverlay("materialModal");updateUI()}
-function openReport(){updateReport();showOverlay("reportModal")}
-function closeReport(){hideOverlay("reportModal")}
-function selectMaterial(type){
- if(game.active||game.finished)return;
- material=type;
- document.querySelectorAll(".material-option").forEach(x=>x.classList.remove("selected"));
- document.getElementById("mat-"+type).classList.add("selected");
- game.inventory=materials[type].inventory;
- game.materialCost=materials[type].price;
- updateUI();
-}
-function formatTime(min){
- let n=Math.floor(min);
- return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
-}
-function totalCost(){
- return game.materialCost+game.laborCost+game.repairCost+game.supplyCost;
-}
-function qualified(worker,station){
- if(worker.skills[station.skill]<3)return false;
- if(station.extraSkill!==undefined&&worker.skills[station.extraSkill]<3)return false;
- return true;
-}
-function assignedWorkerIds(){return assignments.filter(x=>x!==null)}
-function allStaffed(){
- return assignments.every((id,i)=>id!==null&&qualified(workers[id],stations[i]));
+let activeProduct = {
+  mesh: null,
+  x: -15.5,
+  stageTransformed: -1,
+  processingTimer: 0,
+  isProcessing: false
+};
+
+/* ---------------- THREE.JS ISOMETRIC SCENE ---------------- */
+let scene, camera, renderer, raycaster, mouse;
+let machineGroups = [];
+let signalLights = [];
+let workerMeshes = [];
+let robotArms = [];
+let conveyorRollers = [];
+let clock = new THREE.Clock();
+
+function initScene() {
+  const container = document.getElementById("canvas-container");
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf1f4f7);
+
+  const aspect = window.innerWidth / window.innerHeight;
+  const frustum = 14.2;
+  camera = new THREE.OrthographicCamera(
+    -frustum * aspect, frustum * aspect,
+    frustum, -frustum, 0.1, 100
+  );
+  camera.position.set(18, 19, 20);
+  camera.lookAt(0, 0.5, 0);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+
+  raycaster = new THREE.Raycaster();
+  mouse = new THREE.Vector2();
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xdbeafe, 1.35);
+  scene.add(hemi);
+
+  const dir = new THREE.DirectionalLight(0xffffff, 0.85);
+  dir.position.set(12, 24, 14);
+  dir.castShadow = true;
+  dir.shadow.mapSize.set(2048, 2048);
+  dir.shadow.camera.left = -20;
+  dir.shadow.camera.right = 20;
+  dir.shadow.camera.top = 20;
+  dir.shadow.camera.bottom = -20;
+  scene.add(dir);
+
+  buildFactoryEnvironment();
+  spawnNewProduct();
+
+  window.addEventListener("resize", onResize);
+  renderer.domElement.addEventListener("pointerdown", onCanvasClick);
+  animate();
 }
 
-/* ---------------- WORKER ASSIGNMENT ---------------- */
-function openWorkerModal(index){
- if(game.active)return;
- selectedStation=index;
- const station=stations[index];
- document.getElementById("workerModalTitle").textContent=station.name+" station";
- document.getElementById("workerModalDesc").textContent=
- "Select one worker. Required skill: "+skillNames[station.skill]+
- (station.extraSkill!==undefined?" and "+skillNames[station.extraSkill]:"")+".";
- const list=document.getElementById("workerOptions");
- list.innerHTML="";
- workers.forEach(w=>{
-  const used=assignments.some((id,i)=>id===w.id&&i!==index);
-  const valid=qualified(w,station);
-  const btn=document.createElement("button");
-  btn.className="worker-option"+(assignments[index]===w.id?" selected":"");
-  btn.disabled=used||!valid;
-  btn.innerHTML=`
-   <div class="worker-top">
-    <span class="worker-name">${w.name}</span>
-    <span class="salary">$${w.salary}/hr</span>
-   </div>
-   <div class="skills">
-    ${skillNames.map((s,i)=>`<div class="skill">${s}<b>${w.skills[i]}/5</b></div>`).join("")}
-   </div>
-   <div class="notice">${used?"Already assigned":!valid?"Required skill level not met":assignments[index]===w.id?"Currently assigned":"Qualified worker"}</div>`;
-  btn.onclick=()=>assignWorker(index,w.id);
-  list.appendChild(btn);
- });
- showOverlay("workerModal");
-}
-function assignWorker(index,id){
- if(game.active)return;
- if(assignments.some((x,i)=>x===id&&i!==index))return;
- if(!qualified(workers[id],stations[index]))return;
- assignments[index]=id;
- hideOverlay("workerModal");
- updateWorkerFigures();
- updateUI();
-}
-function removeStationWorker(){
- if(game.active)return;
- assignments[selectedStation]=null;
- hideOverlay("workerModal");
- updateWorkerFigures();
- updateUI();
-}
-function closeWorkerModal(){hideOverlay("workerModal")}
-
-/* ---------------- THREE.JS HELPERS ---------------- */
-function box(parent,w,h,d,color,x,y,z,materialOptions={}){
- const mat=new THREE.MeshStandardMaterial({
-  color,roughness:materialOptions.roughness??.75,
-  metalness:materialOptions.metalness??.08
- });
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- mesh.position.set(x,y,z);
- mesh.castShadow=true;mesh.receiveShadow=true;
- parent.add(mesh);return mesh;
-}
-function cylinder(parent,r,h,color,x,y,z,rotationX=0){
- const mat=new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.3});
- const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),mat);
- mesh.position.set(x,y,z);mesh.rotation.x=rotationX;
- mesh.castShadow=true;parent.add(mesh);return mesh;
-}
-function makeMachine(index){
- const x=positions[index],z=-1.6;
- const g=new THREE.Group();
- g.position.set(x,0,z);
- scene.add(g);
- box(g,2.5,1.65,2.05,0x59666c,0,.83,0);
- box(g,2.35,1.25,1.95,0xe8782d,0,.95,.04);
- box(g,1.25,.7,.08,0x26343b,0,1.05,1.03);
- box(g,.13,.13,.1,0x54c994,-.43,1.42,1.1);
- box(g,.13,.13,.1,0xffc64f,-.18,1.42,1.1);
- box(g,.13,.13,.1,0xd94c43,.07,1.42,1.1);
- box(g,2.5,.15,2.05,0x424e53,0,1.7,0);
- // machine feet
- for(const sx of [-1,1])for(const sz of [-1,1]){
-  box(g,.18,.25,.18,0x354148,sx*1.05,.12,sz*.8);
- }
- // label board
- box(g,2.2,.48,.1,0x35434a,0,2.08,1.03);
- const canvas=document.createElement("canvas");
- canvas.width=512;canvas.height=128;
- const ctx=canvas.getContext("2d");
- ctx.fillStyle="#ffffff";ctx.font="bold 48px Arial";
- ctx.textAlign="center";ctx.fillText(stations[index].name.toUpperCase(),256,82);
- const tex=new THREE.CanvasTexture(canvas);
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.05,.4),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
- sign.position.set(0,2.08,1.09);g.add(sign);
- // status light
- const lamp=new THREE.PointLight(0x45c98a,.5,2);
- lamp.position.set(0,2.45,.8);g.add(lamp);
- machines.push({group:g,lamp,sign});
+function addBox(parent, w, h, d, color, x, y, z, rough = 0.6) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.1 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
 
-/* ---------------- WORKER FIGURES ---------------- */
-function makeWorker(x,z){
- const g=new THREE.Group();
- g.position.set(x,0,z);
- const skin=new THREE.MeshStandardMaterial({color:0xc9946f});
- const clothes=new THREE.MeshStandardMaterial({color:0x386c83});
- const trousers=new THREE.MeshStandardMaterial({color:0x34424c});
- const helmet=new THREE.MeshStandardMaterial({color:0xffb347});
- const torso=new THREE.Mesh(new THREE.BoxGeometry(.42,.65,.25),clothes);
- torso.position.y=1.03;g.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.19,14,12),skin);
- head.position.y=1.55;g.add(head);
- const hat=new THREE.Mesh(new THREE.SphereGeometry(.22,14,8,0,Math.PI*2,0,Math.PI/2),helmet);
- hat.position.y=1.69;g.add(hat);
- for(const side of [-1,1]){
-  const arm=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,.14),skin);
-  arm.position.set(side*.29,1.08,0);arm.rotation.z=side*.12;g.add(arm);
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.15,.5,.17),trousers);
-  leg.position.set(side*.12,.32,0);g.add(leg);
- }
- scene.add(g);return g;
-}
-function updateWorkerFigures(){
- workerFigures.forEach((f,i)=>{
-  if(assignments[i]===null){f.visible=false;return}
-  f.visible=true;
- });
+function addCyl(parent, r, h, color, x, y, z, rx = 0, rz = 0) {
+  const geo = new THREE.CylinderGeometry(r, r, h, 20);
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.2 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, y, z);
+  mesh.rotation.set(rx, 0, rz);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
 
-/* ---------------- OVEN MODEL ---------------- */
-function clearOven(){
- if(!ovenGroup)return;
- scene.remove(ovenGroup);
- ovenGroup.traverse(o=>{
-  if(o.geometry)o.geometry.dispose();
-  if(o.material){
-   if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
-   else o.material.dispose();
-  }
- });
- ovenGroup=null;
+function makeLabelSprite(text) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512; canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath();
+  ctx.roundRect(40, 20, 432, 88, 20);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 40px Inter, Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(text, 256, 78);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(3.2, 0.8, 1);
+  return sprite;
 }
-function buildOven(stage){
- clearOven();
- ovenGroup=new THREE.Group();
- scene.add(ovenGroup);
- const steel=0xaab5b8,dark=0x34434a,glass=0x203b48;
- if(stage===0){
-  // Cut flat sheet-metal parts
-  for(let i=0;i<4;i++){
-   const p=box(ovenGroup,1.4,.08,.95,steel,(i%2)*.12,.18+Math.floor(i/2)*.12,Math.floor(i/2)*.28-.12);
-   p.rotation.z=(i%2?-.035:.035);
+
+function buildFactoryEnvironment() {
+  // Light Isometric Factory Floor & Grid
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(42, 24),
+    new THREE.MeshStandardMaterial({ color: 0xe6ebf0, roughness: 0.9 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const grid = new THREE.GridHelper(40, 40, 0xcbd5e1, 0xd8e0e8);
+  grid.position.y = 0.01;
+  scene.add(grid);
+
+  // Main Conveyor Belt (Left to Right)
+  const beltZ = 0.85;
+  addBox(scene, 33, 0.22, 1.5, 0x334155, 0, 0.85, beltZ);
+  addBox(scene, 32.8, 0.06, 1.25, 0x1e293b, 0, 0.98, beltZ);
+
+  for (let x = -16; x <= 16; x += 0.8) {
+    const roller = addCyl(scene, 0.08, 1.32, 0x94a3b8, x, 0.86, beltZ, Math.PI / 2);
+    conveyorRollers.push(roller);
   }
-  box(ovenGroup,.7,.07,.5,0xc5ced0,-.85,.2,.15);
- }else{
-  // Formed oven shell
-  box(ovenGroup,1.55,1.8,1.2,steel,0,.98,0);
-  box(ovenGroup,1.3,1.5,.08,dark,0,.98,.64);
-  box(ovenGroup,1.25,1.27,.07,glass,0,1.02,.70);
-  box(ovenGroup,1.5,.14,1.18,steel,0,1.91,0);
-  box(ovenGroup,1.3,.24,.1,dark,0,1.78,.73);
-  // Handle
-  box(ovenGroup,.09,.08,.16,0xe1e5e5,.58,1.2,.8);
-  // Control panel
-  for(let i=0;i<3;i++)cylinder(ovenGroup,.075,.06,0xe8782d,-.38+i*.38,1.8,.81,Math.PI/2);
-  // Legs
-  for(let x of [-.55,.55])for(let z of [-.42,.42]){
-   box(ovenGroup,.15,.18,.15,dark,x,.08,z);
+  for (let x = -15; x <= 15; x += 3) {
+    addBox(scene, 0.14, 0.8, 0.14, 0x64748b, x, 0.4, beltZ - 0.55);
+    addBox(scene, 0.14, 0.8, 0.14, 0x64748b, x, 0.4, beltZ + 0.55);
   }
-  // Racks
-  for(let y of [.65,1.05]){
-   box(ovenGroup,1.05,.035,.75,0xbfc8ca,0,y,.15);
+
+  // Raw Material Pallet (Left) & Shipping Pallet (Right)
+  addBox(scene, 2.2, 0.16, 2.0, 0xd97706, -15.8, 0.08, beltZ);
+  for (let i = 0; i < 4; i++) {
+    addBox(scene, 1.5, 0.08, 1.2, 0x94a3b8, -15.8, 0.22 + i * 0.11, beltZ);
   }
-  if(stage>=2){
-   // Heating elements and electrical wiring
-   for(let i=0;i<3;i++){
-    const wire=new THREE.Mesh(
-     new THREE.TorusGeometry(.24,.025,8,24),
-     new THREE.MeshStandardMaterial({color:0xe8782d,metalness:.4})
+  addBox(scene, 2.4, 0.16, 2.2, 0xd97706, 15.8, 0.08, beltZ);
+
+  // 5 Production Stations (White Cabinets + Orange Robotic Arms + Signal Towers)
+  STATIONS.forEach((st, idx) => {
+    const g = new THREE.Group();
+    g.position.set(st.x, 0, -1.35);
+    g.userData.stationIndex = idx;
+    scene.add(g);
+    machineGroups.push(g);
+
+    // White Industrial Cabinet
+    addBox(g, 2.4, 2.2, 1.9, 0xf8fafc, 0, 1.1, 0, 0.35);
+    addBox(g, 2.46, 0.25, 1.96, 0xcbd5e1, 0, 0.12, 0);
+    addBox(g, 1.4, 1.1, 0.1, 0x334155, 0, 1.25, 0.92);
+
+    // Control Console
+    addBox(g, 0.65, 1.15, 0.55, 0xf1f5f9, -1.45, 0.58, 1.1);
+    addBox(g, 0.5, 0.35, 0.08, 0x0ea5e9, -1.45, 1.05, 1.36);
+
+    // Signal Light Tower
+    addCyl(g, 0.04, 0.65, 0x475569, 0.95, 2.45, 0.7);
+    const lightMat = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.4
+    });
+    const lightMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 16), lightMat);
+    lightMesh.position.set(0.95, 2.75, 0.7);
+    g.add(lightMesh);
+    signalLights.push(lightMesh);
+
+    // Orange Articulated Robotic Arm on top/side
+    const armPivot = new THREE.Group();
+    armPivot.position.set(0, 2.2, 0.4);
+    g.add(armPivot);
+    addCyl(armPivot, 0.26, 0.25, 0xf26b21, 0, 0.12, 0);
+    const upperArm = addBox(armPivot, 0.22, 1.0, 0.22, 0xf26b21, 0, 0.6, 0.25);
+    upperArm.rotation.x = 0.45;
+    const foreArm = addBox(armPivot, 0.18, 0.95, 0.18, 0xf97316, 0, 0.85, 0.85);
+    foreArm.rotation.x = 1.15;
+    addBox(armPivot, 0.28, 0.12, 0.28, 0x334155, 0, 0.65, 1.3);
+    robotArms.push(armPivot);
+
+    // Floating Station Label
+    const label = makeLabelSprite(st.name);
+    label.position.set(0, 3.65, 0);
+    g.add(label);
+
+    // Worker Figure (Hidden until assigned)
+    const worker = createWorkerFigure();
+    worker.position.set(st.x - 1.45, 0, 0.45);
+    worker.visible = false;
+    scene.add(worker);
+    workerMeshes.push(worker);
+  });
+}
+
+function createWorkerFigure() {
+  const g = new THREE.Group();
+  // Blue coveralls + high-vis orange safety vest + orange helmet (matching reference image)
+  addBox(g, 0.2, 0.65, 0.22, 0x1d4ed8, -0.13, 0.33, 0);
+  addBox(g, 0.2, 0.65, 0.22, 0x1d4ed8,  0.13, 0.33, 0);
+  addBox(g, 0.52, 0.72, 0.32, 0x1e40af, 0, 1.02, 0);
+  addBox(g, 0.54, 0.58, 0.34, 0xf26b21, 0, 1.05, 0); // Orange safety vest
+  addBox(g, 0.55, 0.08, 0.35, 0xf8fafc, 0, 0.95, 0); // Reflective stripe
+  addBox(g, 0.15, 0.58, 0.16, 0x1d4ed8, -0.35, 1.02, 0.1);
+  addBox(g, 0.15, 0.58, 0.16, 0x1d4ed8,  0.35, 1.02, 0.1);
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.21, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0xf1c27d })
+  );
+  head.position.set(0, 1.62, 0);
+  g.add(head);
+  const helmet = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0xf26b21 })
+  );
+  helmet.position.set(0, 1.68, 0);
+  g.add(helmet);
+  return g;
+}
+
+/* ---------------- PRODUCT VISUAL STAGES ---------------- */
+function buildProductMesh(stage) {
+  const g = new THREE.Group();
+  const steelColor = 0x94a3b8;
+  const darkColor = 0x1e293b;
+  const glassColor = 0x0f172a;
+
+  if (stage === -1) {
+    // Stage -1: Raw Flat Steel Sheet entering the line
+    addBox(g, 1.45, 0.08, 1.05, steelColor, 0, 0.05, 0, 0.4);
+  } else if (stage === 0) {
+    // Stage 0 (After Cutting): Precision-cut oven panels stacked cleanly
+    addBox(g, 1.25, 0.07, 0.9, 0xcbd5e1, 0, 0.04, 0, 0.3);
+    addBox(g, 1.15, 0.07, 0.85, 0x94a3b8, 0.04, 0.12, 0, 0.3);
+    addBox(g, 0.95, 0.06, 0.75, 0xe2e8f0, -0.04, 0.19, 0, 0.3);
+  } else if (stage === 1) {
+    // Stage 1 (After Assembly): Formed Oven Body + Glass Door + Handle
+    addBox(g, 1.15, 1.15, 0.95, 0xe2e8f0, 0, 0.58, 0, 0.35);
+    addBox(g, 0.95, 0.78, 0.06, glassColor, 0, 0.5, 0.48, 0.2);
+    addBox(g, 0.75, 0.05, 0.08, 0x64748b, 0, 0.82, 0.53); // Door handle
+    addBox(g, 1.15, 0.22, 0.06, darkColor, 0, 1.04, 0.48); // Top control panel
+  } else if (stage === 2) {
+    // Stage 2 (After Electrical): Oven Body + Knobs + Glowing Heating Coils
+    addBox(g, 1.15, 1.15, 0.95, 0xe2e8f0, 0, 0.58, 0, 0.35);
+    addBox(g, 0.95, 0.78, 0.06, 0x334155, 0, 0.5, 0.48, 0.2);
+    addBox(g, 0.75, 0.05, 0.08, 0x94a3b8, 0, 0.82, 0.53);
+    addBox(g, 1.15, 0.22, 0.06, darkColor, 0, 1.04, 0.48);
+    // Control knobs
+    for (let i = -1; i <= 1; i++) {
+      addCyl(g, 0.05, 0.06, 0xf26b21, i * 0.32, 1.04, 0.52, Math.PI / 2);
+    }
+    // Internal heating element glow
+    const coil = new THREE.Mesh(
+      new THREE.BoxGeometry(0.7, 0.08, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.9 })
     );
-    wire.position.set(0,.55+i*.22,.42);ovenGroup.add(wire);
-   }
-   box(ovenGroup,.18,.12,.1,0x43b987,.45,1.75,.84);
+    coil.position.set(0, 0.35, 0.51);
+    g.add(coil);
+  } else if (stage === 3) {
+    // Stage 3 (After Testing): Quality Approved Green LED Badge
+    addBox(g, 1.15, 1.15, 0.95, 0xe2e8f0, 0, 0.58, 0, 0.35);
+    addBox(g, 0.95, 0.78, 0.06, 0x1e293b, 0, 0.5, 0.48, 0.2);
+    addBox(g, 0.75, 0.05, 0.08, 0x94a3b8, 0, 0.82, 0.53);
+    addBox(g, 1.15, 0.22, 0.06, darkColor, 0, 1.04, 0.48);
+    for (let i = -1; i <= 1; i++) {
+      addCyl(g, 0.05, 0.06, 0xf26b21, i * 0.32, 1.04, 0.52, Math.PI / 2);
+    }
+    const passLed = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1 })
+    );
+    passLed.position.set(0.45, 1.04, 0.53);
+    g.add(passLed);
+  } else if (stage === 4) {
+    // Stage 4 (After Packaging): Sealed Cardboard Shipping Box with Packing Tape
+    addBox(g, 1.32, 1.32, 1.12, 0xd4a373, 0, 0.66, 0, 0.8);
+    addBox(g, 1.34, 0.06, 0.16, 0xfefae0, 0, 1.32, 0); // Top tape
+    addBox(g, 0.16, 1.33, 1.14, 0xfefae0, 0, 0.66, 0); // Side tape
+    addBox(g, 0.42, 0.28, 0.03, 0xffffff, 0.32, 0.85, 0.57); // Shipping label
   }
-  if(stage>=3){
-   const glow=new THREE.PointLight(0xffa044,1,2);
-   glow.position.set(0,1,.9);ovenGroup.add(glow);
-   box(ovenGroup,.14,.1,.08,0x48c98c,.55,1.8,.85);
+  return g;
+}
+
+function spawnNewProduct() {
+  if (activeProduct.mesh) scene.remove(activeProduct.mesh);
+  activeProduct.x = -15.2;
+  activeProduct.stageTransformed = -1;
+  activeProduct.isProcessing = false;
+  activeProduct.processingTimer = 0;
+  activeProduct.mesh = buildProductMesh(-1);
+  activeProduct.mesh.position.set(activeProduct.x, 1.02, 0.85);
+  scene.add(activeProduct.mesh);
+}
+
+function updateProductVisual(stage) {
+  if (activeProduct.mesh) scene.remove(activeProduct.mesh);
+  activeProduct.stageTransformed = stage;
+  activeProduct.mesh = buildProductMesh(stage);
+  activeProduct.mesh.position.set(activeProduct.x, 1.02, 0.85);
+  scene.add(activeProduct.mesh);
+}
+
+/* ---------------- INTERACTION & UI ---------------- */
+function renderStationBar() {
+  const bar = document.getElementById("stationBar");
+  bar.innerHTML = "";
+  STATIONS.forEach((st, idx) => {
+    const wId = assignments[idx];
+    const chip = document.createElement("div");
+    chip.className = "station-chip" + (wId !== null ? " staffed" : "") + (state.brokenStation === idx ? " broken" : "");
+    chip.innerHTML = `
+      <div class="chip-dot"></div>
+      <div class="chip-info">
+        <strong>${st.name}</strong>
+        <span>${wId !== null ? WORKERS[wId].name + " (Lv." + WORKERS[wId].skills[idx] + ")" : "Unassigned"}</span>
+      </div>
+    `;
+    chip.onclick = () => { if (!state.running) openWorkerModal(idx); };
+    bar.appendChild(chip);
+  });
+
+  const ready = assignments.every(w => w !== null);
+  document.getElementById("startBtn").disabled = !ready || state.running || state.finished;
+}
+
+function openWorkerModal(stationIdx) {
+  if (state.running) return;
+  activeStationModal = stationIdx;
+  const st = STATIONS[stationIdx];
+  document.getElementById("wModalTitle").textContent = `${st.name} — Select Operator`;
+  document.getElementById("wModalDesc").textContent = st.desc;
+
+  const grid = document.getElementById("workerGrid");
+  grid.innerHTML = "";
+
+  WORKERS.forEach(w => {
+    const assignedElsewhere = assignments.some((id, i) => id === w.id && i !== stationIdx);
+    const isCurrent = assignments[stationIdx] === w.id;
+    const skillLvl = w.skills[stationIdx];
+    const speedBonus = skillLvl === 5 ? "Fastest (+40%)" : skillLvl === 4 ? "Fast (+20%)" : skillLvl === 3 ? "Standard" : "Slow (-25%)";
+
+    const card = document.createElement("button");
+    card.className = "worker-card" + (isCurrent ? " selected" : "");
+    card.disabled = assignedElsewhere;
+    card.innerHTML = `
+      <div class="w-head">
+        <span class="w-name">${w.name}</span>
+        <span class="w-cost">$${w.salary}/hr</span>
+      </div>
+      <div class="w-skills">
+        ${STATIONS.map((s, i) => `
+          <div class="w-skill ${i === stationIdx ? 'highlight' : ''}">
+            ${s.short.slice(0, 4)}
+            <b>${w.skills[i]}/5</b>
+          </div>
+        `).join("")}
+      </div>
+      <div class="w-note">${assignedElsewhere ? "Assigned to another station" : `Station Speed: ${speedBonus}`}</div>
+    `;
+    card.onclick = () => {
+      assignments[stationIdx] = w.id;
+      workerMeshes[stationIdx].visible = true;
+      signalLights[stationIdx].material.color.setHex(0x22c55e);
+      signalLights[stationIdx].material.emissive.setHex(0x22c55e);
+      closeModal("workerModal");
+      renderStationBar();
+      updateGuideBanner();
+    };
+    grid.appendChild(card);
+  });
+
+  document.getElementById("workerModal").classList.add("show");
+}
+
+function unassignWorker() {
+  if (state.running) return;
+  assignments[activeStationModal] = null;
+  workerMeshes[activeStationModal].visible = false;
+  signalLights[activeStationModal].material.color.setHex(0xf59e0b);
+  signalLights[activeStationModal].material.emissive.setHex(0xf59e0b);
+  closeModal("workerModal");
+  renderStationBar();
+  updateGuideBanner();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+
+function updateGuideBanner() {
+  const banner = document.getElementById("guideBanner");
+  if (state.finished) {
+    banner.textContent = "Production run complete!";
+  } else if (state.running) {
+    banner.textContent = `Producing Oven #${state.completedUnits + 1} of 10 — Watch the transformations along the conveyor!`;
+  } else if (assignments.every(w => w !== null)) {
+    banner.textContent = "All 5 stations staffed! Click 'Start Production' to run the line.";
+  } else {
+    const remaining = assignments.filter(w => w === null).length;
+    banner.textContent = `Assign operators to all 5 stations (${remaining} remaining).`;
   }
-  if(stage>=4){
-   // Protective packaging around the oven
-   box(ovenGroup,1.95,2.2,1.7,0xb99a68,0,1.05,0);
-   box(ovenGroup,1.98,.08,1.72,0xd5b981,0,2.17,0);
-   box(ovenGroup,.12,2.1,1.74,0x80613c,-.52,1.05,0);
-   box(ovenGroup,.12,2.1,1.74,0x80613c,.52,1.05,0);
-   box(ovenGroup,.8,.48,.05,0xf3ead9,0,1.15,.87);
+}
+
+function toggleSpeed() {
+  speedMultiplier = speedMultiplier === 1 ? 2 : 1;
+  document.getElementById("speedBtn").textContent = `Speed: ${speedMultiplier}x`;
+}
+
+function onCanvasClick(e) {
+  if (state.running) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+
+  const hits = raycaster.intersectObjects(machineGroups, true);
+  if (hits.length > 0) {
+    let obj = hits[0].object;
+    while (obj.parent && obj.userData.stationIndex === undefined) obj = obj.parent;
+    if (obj.userData.stationIndex !== undefined) {
+      openWorkerModal(obj.userData.stationIndex);
+    }
   }
- }
- ovenGroup.position.set(0,.1,2.9);
 }
 
-/* ---------------- FACTORY SCENE ---------------- */
-function initFactory(){
- if(factoryReady)return;
- const mount=document.getElementById("factoryCanvas");
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0xdce6e9);
- scene.fog=new THREE.Fog(0xdce6e9,30,55);
- camera=new THREE.PerspectiveCamera(38,mount.clientWidth/mount.clientHeight,.1,100);
- camera.position.set(13,16,23);
- camera.lookAt(0,0,0);
- renderer=new THREE.WebGLRenderer({antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
- renderer.setSize(mount.clientWidth,mount.clientHeight);
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- mount.appendChild(renderer.domElement);
- raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
-
- scene.add(new THREE.HemisphereLight(0xffffff,0x82949a,2));
- const sun=new THREE.DirectionalLight(0xffffff,2.1);
- sun.position.set(-7,16,10);sun.castShadow=true;
- sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-
- // Factory floor
- const floor=new THREE.Mesh(
-  new THREE.PlaneGeometry(36,21),
-  new THREE.MeshStandardMaterial({color:0xc4cfd1,roughness:.95})
- );
- floor.rotation.x=-Math.PI/2;floor.position.y=-.08;
- floor.receiveShadow=true;scene.add(floor);
-
- // Rear wall
- box(scene,36,5,.3,0xe7eceb,0,2.4,-9.5);
- // Windows
- for(let x=-13;x<=13;x+=4){
-  box(scene,2.5,1.8,.08,0x9ebac3,x,3.1,-9.3);
-  box(scene,2.6,.08,.12,0x71838a,x,3.1,-9.2);
- }
- // Roof supports
- for(let x=-15;x<=15;x+=5){
-  box(scene,.16,.16,19,0x89979a,x,5.1,0);
- }
- // Support columns
- for(let x=-16;x<=16;x+=8){
-  box(scene,.22,4.8,.22,0x8b989b,x,2.35,-7.8);
- }
- // Safety markings
- for(let x=-15;x<=15;x+=2){
-  box(scene,.035,.012,16,0xf3b84f,x,.005,0);
- }
- // Conveyor
- box(scene,29,.35,1.35,0x3b474c,0,.55,2.9);
- box(scene,29,.08,1.15,0x778388,0,.76,2.9);
- for(let x=-14;x<=14;x+=.75){
-  cylinder(scene,.09,1.2,0x46545a,x,.55,2.9,Math.PI/2);
- }
- // Conveyor supports
- for(let x=-13;x<=13;x+=3){
-  box(scene,.12,.8,.12,0x47565b,x,.25,2.9);
- }
- // Machines
- stations.forEach((s,i)=>makeMachine(i));
- // Workers are positioned in front of each machine
- stations.forEach((s,i)=>{
-  workerFigures.push(makeWorker(positions[i],4.9));
- });
- // Raw material shelves
- for(let i=0;i<3;i++){
-  box(scene,1.1,.35,1.4,0x65767b,-14,1.0,-3.8+i*1.5);
-  box(scene,1.1,.35,1.4,0x65767b,-14,2.2,-3.8+i*1.5);
- }
- // Material bundles
- for(let i=0;i<4;i++){
-  box(scene,.75,.2,.8,0xaab7bb,-14,.3,-3.8+i*.7);
- }
- // Packaging pallets
- for(let i=0;i<3;i++){
-  box(scene,1.4,.18,1.2,0xb38b56,14,.1,-3.7+i*1.5);
-  box(scene,.65,.8,.65,0xc7a36d,14,.55,-3.7+i*1.5);
- }
- // Small factory sign
- box(scene,3.5,.8,.15,0x34434a,-12,4.3,-9.25);
- const labelCanvas=document.createElement("canvas");
- labelCanvas.width=512;labelCanvas.height=128;
- const cx=labelCanvas.getContext("2d");
- cx.fillStyle="white";cx.font="bold 45px Arial";cx.textAlign="center";
- cx.fillText("OVENWORKS FACTORY",256,80);
- const labelTex=new THREE.CanvasTexture(labelCanvas);
- const label=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.65),new THREE.MeshBasicMaterial({map:labelTex}));
- label.position.set(-12,4.3,-9.15);scene.add(label);
-
- buildOven(0);
- renderer.domElement.addEventListener("pointerdown",onFactoryClick);
- window.addEventListener("resize",resizeFactory);
- factoryReady=true;
- animateFactory();
-}
-function resizeFactory(){
- if(!renderer)return;
- const mount=document.getElementById("factoryCanvas");
- camera.aspect=mount.clientWidth/mount.clientHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(mount.clientWidth,mount.clientHeight);
-}
-function onFactoryClick(event){
- const rect=renderer.domElement.getBoundingClientRect();
- mouse.x=((event.clientX-rect.left)/rect.width)*2-1;
- mouse.y=-((event.clientY-rect.top)/rect.height)*2+1;
- raycaster.setFromCamera(mouse,camera);
- const hits=raycaster.intersectObjects(machines.map(m=>m.group),true);
- if(!hits.length)return;
- let obj=hits[0].object;
- while(obj.parent&&!machines.some(m=>m.group===obj))obj=obj.parent;
- const index=machines.findIndex(m=>m.group===obj);
- if(index>=0)openWorkerModal(index);
-}
-function animateFactory(){
- requestAnimationFrame(animateFactory);
- if(!renderer)return;
- const t=performance.now()*.001;
- machines.forEach((m,i)=>{
-  m.lamp.intensity=.45+.12*Math.sin(t*2+i);
- });
- if(ovenGroup){
-  ovenGroup.position.y=.1+Math.sin(t*2)*.025;
-  ovenGroup.rotation.y=Math.sin(t*.5)*.025;
- }
- renderer.render(scene,camera);
+function onResize() {
+  const aspect = window.innerWidth / window.innerHeight;
+  const frustum = 14.2;
+  camera.left = -frustum * aspect;
+  camera.right = frustum * aspect;
+  camera.top = frustum;
+  camera.bottom = -frustum;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-/* ---------------- PRODUCTION ---------------- */
-function startProduction(){
- if(!allStaffed()||game.active||game.finished)return;
- game.active=true;game.paused=false;
- game.unit=0;game.stage=0;game.elapsed=0;
- game.simMinutes=0;game.laborCost=0;
- game.repairCost=0;game.supplyCost=0;
- game.machineWait=0;game.materialWait=0;
- game.breakdownDone=false;game.supplyDone=false;
- game.inventory=materials[material].inventory;
- game.materialCost=materials[material].price;
- game.duration=2.3;
- buildOven(0);
- updateUI();
- document.getElementById("pauseBtn").disabled=false;
- document.getElementById("pauseBtn").textContent="Pause";
- document.getElementById("controlNote").textContent="Production is running.";
- document.getElementById("topStatus").textContent="RUNNING";
+/* ---------------- PRODUCTION SIMULATION ---------------- */
+function startProduction() {
+  if (!assignments.every(w => w !== null) || state.running) return;
+  state.running = true;
+  state.paused = false;
+  document.getElementById("startBtn").disabled = true;
+  renderStationBar();
+  updateGuideBanner();
 }
-function togglePause(){
- if(!game.active||game.finished)return;
- game.paused=!game.paused;
- document.getElementById("pauseBtn").textContent=game.paused?"Resume":"Pause";
- document.getElementById("topStatus").textContent=game.paused?"PAUSED":"RUNNING";
+
+function triggerBreakdown(stationIdx) {
+  state.paused = true;
+  state.brokenStation = stationIdx;
+  state.breakdownsTriggered++;
+  renderStationBar();
+
+  signalLights[stationIdx].material.color.setHex(0xdc2626);
+  signalLights[stationIdx].material.emissive.setHex(0xdc2626);
+
+  const stName = STATIONS[stationIdx].name;
+  document.getElementById("bModalTitle").textContent = `⚠️ Breakdown at ${stName}!`;
+  document.getElementById("bModalDesc").textContent = `The machine at ${stName} jammed and halted the conveyor line. Select a repair action:`;
+
+  const choices = document.getElementById("bChoices");
+  choices.innerHTML = `
+    <button class="choice-btn" onclick="resolveBreakdown(240, 2)">
+      <div>
+        <strong>Emergency Specialist Dispatch</strong>
+        <small>Instant replacement parts & priority technician.</small>
+      </div>
+      <span class="choice-badge">+$240 · +2 min</span>
+    </button>
+    <button class="choice-btn" onclick="resolveBreakdown(120, 6)">
+      <div>
+        <strong>Standard Maintenance Repair</strong>
+        <small>Balanced repair cost with moderate line downtime.</small>
+      </div>
+      <span class="choice-badge">+$120 · +6 min</span>
+    </button>
+    <button class="choice-btn" onclick="resolveBreakdown(45, 13)">
+      <div>
+        <strong>In-House Temporary Fix</strong>
+        <small>Minimal cost, but significant production delay.</small>
+      </div>
+      <span class="choice-badge">+$45 · +13 min</span>
+    </button>
+  `;
+  document.getElementById("breakdownModal").classList.add("show");
 }
-function productionTick(dt){
- if(!game.active||game.paused||game.finished)return;
- game.elapsed+=dt;
- game.simMinutes+=dt*2.5;
- const hourly=assignedWorkerIds().reduce((sum,id)=>sum+workers[id].salary,0);
- game.laborCost+=hourly*(dt*2.5/60);
 
- // One machine breakdown during the fourth oven's electrical stage
- if(!game.breakdownDone&&game.unit===3&&game.stage===2&&game.elapsed>.8){
-  game.paused=true;
-  showEvent("⚠️","Machine breakdown",
-   "The electrical station has stopped. Choose a repair strategy.",
-   [
-    {label:"Quick repair · 3 min · $180",action:()=>repair("quick")},
-    {label:"Standard repair · 7 min · $80",action:()=>repair("standard")}
-   ]);
-  return;
- }
+function resolveBreakdown(cost, delayMin) {
+  state.repairCost += cost;
+  state.downtimeMinutes += delayMin;
+  state.simMinutes += delayMin;
+  const hourlySum = assignments.reduce((acc, wId) => acc + WORKERS[wId].salary, 0);
+  state.laborCost += hourlySum * (delayMin / 60);
 
- if(game.elapsed>=game.duration){
-  game.elapsed=0;
-  if(game.stage<4){
-   game.stage++;
-   buildOven(game.stage);
-  }else{
-   game.stage=0;
-   game.unit++;
-   game.inventory--;
-   buildOven(0);
-   if(game.unit>=10){finishProduction();return}
-   if(game.inventory<=0){
-    game.paused=true;
-    showEvent("📦","Material shortage",
-     "The raw material inventory is empty. Choose a delivery option.",
-     [
-      {label:"Express delivery · 2 min · $150",action:()=>supply("express")},
-      {label:"Standard delivery · 6 min · $60",action:()=>supply("standard")}
-     ]);
-   }
+  signalLights[state.brokenStation].material.color.setHex(0x22c55e);
+  signalLights[state.brokenStation].material.emissive.setHex(0x22c55e);
+  state.brokenStation = -1;
+  state.paused = false;
+
+  closeModal("breakdownModal");
+  renderStationBar();
+  updateHUD();
+}
+
+function formatTime(mins) {
+  const totalSec = Math.floor(mins * 60);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function updateHUD() {
+  document.getElementById("hudUnits").textContent = `${state.completedUnits} / 10`;
+  document.getElementById("hudTime").textContent = formatTime(state.simMinutes);
+  const totalCost = Math.round(state.laborCost + state.repairCost);
+  document.getElementById("hudCost").textContent = `$${totalCost}`;
+}
+
+function finishGame() {
+  state.running = false;
+  state.finished = true;
+  updateGuideBanner();
+
+  const userTotalCost = Math.round(state.laborCost + state.repairCost);
+  const userTotalTime = Math.round(state.simMinutes * 10) / 10;
+
+  // Benchmark Scenarios for 10 Ovens
+  const lowestCostBenchmark = { cost: 245, time: 94.0 };
+  const fastestBenchmark = { cost: 485, time: 46.5 };
+
+  document.getElementById("compareGrid").innerHTML = `
+    <div class="compare-card user">
+      <span>Your Factory Run</span>
+      <h3>Your Strategy</h3>
+      <div class="compare-metric"><span>Total Cost:</span><b>$${userTotalCost}</b></div>
+      <div class="compare-metric"><span>Total Time:</span><b>${userTotalTime} min</b></div>
+      <div class="compare-metric"><span>Downtime:</span><b>${state.downtimeMinutes} min</b></div>
+    </div>
+    <div class="compare-card">
+      <span>Benchmark A</span>
+      <h3>Lowest Cost Setup</h3>
+      <div class="compare-metric"><span>Total Cost:</span><b>$${lowestCostBenchmark.cost}</b></div>
+      <div class="compare-metric"><span>Total Time:</span><b>${lowestCostBenchmark.time} min</b></div>
+      <div class="compare-metric"><span>Focus:</span><b>Budget First</b></div>
+    </div>
+    <div class="compare-card">
+      <span>Benchmark B</span>
+      <h3>Fastest Line Setup</h3>
+      <div class="compare-metric"><span>Total Cost:</span><b>$${fastestBenchmark.cost}</b></div>
+      <div class="compare-metric"><span>Total Time:</span><b>${fastestBenchmark.time} min</b></div>
+      <div class="compare-metric"><span>Focus:</span><b>Speed First</b></div>
+    </div>
+  `;
+
+  const costDiff = userTotalCost - lowestCostBenchmark.cost;
+  const timeDiff = (userTotalTime - fastestBenchmark.time).toFixed(1);
+  let verdict = "Balanced Operations";
+  if (userTotalCost <= 310 && userTotalTime <= 68) verdict = "Optimal Cost-Time Balance 🏆";
+  else if (userTotalCost <= 300) verdict = "Cost-Efficient Strategy 💰";
+  else if (userTotalTime <= 58) verdict = "High-Speed Strategy ⚡";
+
+  document.getElementById("resultSummary").innerHTML = `
+    <b>Strategy Rating:</b> ${verdict}<br>
+    <b>Cost Breakdown:</b> Labor <b>$${Math.round(state.laborCost)}</b> + Repairs <b>$${state.repairCost}</b> = <b>$${userTotalCost}</b> (${costDiff >= 0 ? `+$${costDiff}` : `-$${Math.abs(costDiff)}`} vs. Lowest Cost).<br>
+    <b>Time Analysis:</b> Completed 10 ovens in <b>${userTotalTime} simulated minutes</b> (${timeDiff >= 0 ? `+${timeDiff} min` : `${timeDiff} min`} vs. Fastest Line).
+  `;
+
+  document.getElementById("resultModal").classList.add("show");
+}
+
+/* ---------------- ANIMATION & SIMULATION LOOP ---------------- */
+function animate() {
+  requestAnimationFrame(animate);
+  const rawDt = Math.min(clock.getDelta(), 0.05);
+  const dt = rawDt * speedMultiplier;
+
+  if (state.running && !state.paused && !state.finished) {
+    // Rotate conveyor rollers
+    conveyorRollers.forEach(r => { r.rotation.z -= dt * 3.5; });
+
+    // Advance simulated clock & labor cost (1 real sec = 0.6 sim min at 1x)
+    const simStep = dt * 0.6;
+    state.simMinutes += simStep;
+    const hourlySum = assignments.reduce((acc, wId) => acc + WORKERS[wId].salary, 0);
+    state.laborCost += hourlySum * (simStep / 60);
+
+    // Move or process active product on the belt
+    if (!activeProduct.isProcessing) {
+      // Move steadily along the belt (approx 13-15 sec per full oven run at 1x)
+      activeProduct.x += dt * 2.55;
+      if (activeProduct.mesh) activeProduct.mesh.position.x = activeProduct.x;
+
+      // Check if product arrived at the next unprocessed station
+      const nextStage = activeProduct.stageTransformed + 1;
+      if (nextStage < STATIONS.length && activeProduct.x >= STATIONS[nextStage].x) {
+        activeProduct.x = STATIONS[nextStage].x;
+        activeProduct.isProcessing = true;
+        activeProduct.processingTimer = 0;
+
+        // Trigger 2 strategic breakdowns during the 10-oven run
+        if (state.completedUnits === 2 && nextStage === 2 && state.breakdownsTriggered === 0) {
+          triggerBreakdown(2);
+        } else if (state.completedUnits === 6 && nextStage === 3 && state.breakdownsTriggered === 1) {
+          triggerBreakdown(3);
+        }
+      }
+
+      // Check if packaged oven reached the end of the conveyor
+      if (activeProduct.x >= 15.2) {
+        state.completedUnits++;
+        updateHUD();
+        updateGuideBanner();
+
+        if (state.completedUnits >= 10) {
+          finishGame();
+        } else {
+          spawnNewProduct();
+        }
+      }
+    } else {
+      // Processing at current station — speed depends on assigned worker's skill level (1-5)
+      const currentStage = activeProduct.stageTransformed + 1;
+      const worker = WORKERS[assignments[currentStage]];
+      const skill = worker.skills[currentStage];
+      const skillFactor = 0.65 + (skill * 0.16); // Lv.1 = 0.81x, Lv.5 = 1.45x
+      const requiredProcessTime = 1.15;
+
+      activeProduct.processingTimer += dt * skillFactor;
+
+      // Animate robotic arm working on the oven
+      const arm = robotArms[currentStage];
+      if (arm) arm.rotation.y = Math.sin(activeProduct.processingTimer * 8) * 0.45;
+
+      if (activeProduct.processingTimer >= requiredProcessTime) {
+        if (arm) arm.rotation.y = 0;
+        updateProductVisual(currentStage);
+        activeProduct.isProcessing = false;
+      }
+    }
+
+    updateHUD();
   }
- }
- updateUI();
-}
-function showEvent(icon,title,message,options){
- document.getElementById("eventIcon").textContent=icon;
- document.getElementById("eventTitle").textContent=title;
- document.getElementById("eventMessage").textContent=message;
- const buttons=document.getElementById("eventButtons");
- buttons.innerHTML="";
- options.forEach(option=>{
-  const btn=document.createElement("button");
-  btn.className="primary";btn.textContent=option.label;
-  btn.onclick=option.action;buttons.appendChild(btn);
- });
- showOverlay("eventModal");
- document.getElementById("topStatus").textContent="INTERRUPTED";
-}
-function repair(type){
- if(type==="quick"){
-  game.machineWait+=3;game.simMinutes+=3;game.repairCost+=180;
- }else{
-  game.machineWait+=7;game.simMinutes+=7;game.repairCost+=80;
- }
- game.breakdownDone=true;
- hideOverlay("eventModal");
- game.paused=false;updateUI();
-}
-function supply(type){
- if(type==="express"){
-  game.materialWait+=2;game.simMinutes+=2;game.supplyCost+=150;
- }else{
-  game.materialWait+=6;game.simMinutes+=6;game.supplyCost+=60;
- }
- game.inventory+=10;
- hideOverlay("eventModal");
- game.paused=false;updateUI();
-}
-function finishProduction(){
- game.active=false;game.paused=false;game.finished=true;
- document.getElementById("pauseBtn").disabled=true;
- document.getElementById("topStatus").textContent="COMPLETED";
- document.getElementById("finalUnits").textContent=game.unit;
- document.getElementById("finalTime").textContent=formatTime(game.simMinutes);
- document.getElementById("finalCost").textContent="$"+Math.round(totalCost());
- document.getElementById("finalMachineWait").textContent=game.machineWait+" min";
- document.getElementById("finalMaterialWait").textContent=game.materialWait+" min";
- document.getElementById("finalExtra").textContent="$"+(game.repairCost+game.supplyCost);
- document.getElementById("finalBreakdown").innerHTML=`
-  Raw materials <span>$${game.materialCost}</span><br>
-  Labor <span>$${Math.round(game.laborCost)}</span><br>
-  Machine repairs <span>$${game.repairCost}</span><br>
-  Additional delivery <span>$${game.supplyCost}</span><br>
-  <hr> <b>Total production cost</b><span>$${Math.round(totalCost())}</span>`;
- showOverlay("finishModal");
+
+  renderer.render(scene, camera);
 }
 
-/* ---------------- UI REFRESH ---------------- */
-function updateUI(){
- const cost="$"+Math.round(totalCost());
- document.getElementById("topUnits").textContent=game.unit+" / 10 ovens";
- document.getElementById("topTime").textContent=formatTime(game.simMinutes);
- document.getElementById("topCost").textContent=cost;
- document.getElementById("metricUnits").textContent=game.unit+" / 10";
- document.getElementById("metricTime").textContent=formatTime(game.simMinutes);
- document.getElementById("metricCost").textContent=cost;
- document.getElementById("metricInventory").textContent=game.inventory+" sets";
- document.getElementById("currentInventory").textContent=game.inventory+" sets";
- document.getElementById("currentMaterial").textContent=materials[material].name;
- document.getElementById("productName").textContent="Oven #"+Math.min(game.unit+1,10);
- document.getElementById("currentStation").textContent=game.active?stations[game.stage].name:"Waiting";
- document.getElementById("stageDescription").textContent=game.active?stations[game.stage].desc:"Click a machine to assign its operator.";
- document.getElementById("stageProgress").style.width=game.active?(game.elapsed/game.duration*100)+"%":"0%";
- document.getElementById("overallProgress").style.width=(game.unit/10*100)+"%";
- document.getElementById("progressText").textContent=game.unit+" of 10 ovens completed.";
- const list=document.getElementById("stationList");
- list.innerHTML="";
- stations.forEach((s,i)=>{
-  const row=document.createElement("div");
-  const id=assignments[i];
-  const done=game.unit>0&&i<game.stage&&game.active;
-  row.className="station-row"+(game.active&&game.stage===i?" active":"")+(done?" done":"");
-  row.innerHTML=`
-   <div><b>${s.name}</b><small>${id===null?"No worker assigned":workers[id].name}</small></div>
-   <span class="station-state">${id===null?"UNSTAFFED":game.active&&game.stage===i?"ACTIVE":"READY"}</span>`;
-  row.onclick=()=>openWorkerModal(i);
-  row.style.cursor=game.active?"default":"pointer";
-  list.appendChild(row);
- });
- document.getElementById("workerDuty").innerHTML=stations.map((s,i)=>{
-  const id=assignments[i];
-  return `<div><b>${s.name}:</b> ${id===null?"Unassigned":workers[id].name}</div>`;
- }).join("");
- document.getElementById("startBtn").disabled=!allStaffed()||game.active||game.finished;
- document.getElementById("startBtn").textContent=game.finished?"Completed":game.active?"Production running":"Start production";
- document.getElementById("controlNote").textContent=
-  game.finished?"Production target completed.":game.active?"Production is running.":allStaffed()?"All stations are staffed. Ready to start.":"Assign one qualified worker to each station.";
-}
-function updateReport(){
- document.getElementById("reportUnits").textContent=game.unit;
- document.getElementById("reportTime").textContent=formatTime(game.simMinutes);
- document.getElementById("reportCost").textContent="$"+Math.round(totalCost());
- document.getElementById("reportMachineWait").textContent=game.machineWait+" min";
- document.getElementById("reportMaterialWait").textContent=game.materialWait+" min";
- document.getElementById("reportRepairs").textContent="$"+game.repairCost;
- document.getElementById("reportBreakdown").innerHTML=`
-  Material purchase <span>$${game.materialCost}</span><br>
-  Labor <span>$${Math.round(game.laborCost)}</span><br>
-  Machine repair <span>$${game.repairCost}</span><br>
-  Delivery <span>$${game.supplyCost}</span><br>
-  <hr><b>Total cost</b><span>$${Math.round(totalCost())}</span>`;
-}
-
-/* ---------------- MAIN LOOP ---------------- */
-function loop(timestamp){
- if(!lastTime)lastTime=timestamp;
- const dt=Math.min((timestamp-lastTime)/1000,.08);
- lastTime=timestamp;
- if(game.active&&!game.paused)productionTick(dt);
- else if(game.active)updateUI();
- requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-/* ---------------- START ---------------- */
-window.addEventListener("load",()=>{
- initFactory();
- game.inventory=materials[material].inventory;
- game.materialCost=materials[material].price;
- updateUI();
+/* ---------------- INIT ---------------- */
+window.addEventListener("load", () => {
+  initScene();
+  renderStationBar();
+  updateHUD();
 });
 </script>
 </body>
