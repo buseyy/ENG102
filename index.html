@@ -475,7 +475,7 @@ let robotArms = [];
 let beltStripes = [];
 let clock = new THREE.Clock();
 
-const CAMERA_FRUSTUM = 9.0;
+const CAMERA_FRUSTUM = 12.6;
 
 function initScene() {
   const container = document.getElementById("canvas-container");
@@ -487,8 +487,9 @@ function initScene() {
     -CAMERA_FRUSTUM * aspect, CAMERA_FRUSTUM * aspect,
     CAMERA_FRUSTUM, -CAMERA_FRUSTUM, 0.1, 140
   );
-  camera.position.set(16, 17, 18);
-  camera.lookAt(-1.8, 0.5, 0.2);
+  // Balanced framing so all 5 stations + labels fit cleanly between top and bottom HUDs
+  camera.position.set(18, 19, 20);
+  camera.lookAt(-1.6, 0.2, 0.7);
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -546,36 +547,36 @@ function addCyl(parent, r, h, color, x, y, z, rx = 0, rz = 0) {
 
 function makeLabelSprite(text) {
   const canvas = document.createElement("canvas");
-  canvas.width = 768; canvas.height = 192;
+  canvas.width = 640; canvas.height = 160;
   const ctx = canvas.getContext("2d");
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.96)";
   ctx.beginPath();
-  ctx.roundRect(24, 18, 720, 156, 28);
+  ctx.roundRect(24, 18, 592, 124, 24);
   ctx.fill();
 
   ctx.strokeStyle = "#facc15";
-  ctx.lineWidth = 9;
+  ctx.lineWidth = 8;
   ctx.stroke();
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "800 66px Inter, Arial, sans-serif";
+  ctx.font = "800 56px Inter, Arial, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, 384, 98);
+  ctx.fillText(text, 320, 82);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.minFilter = THREE.LinearFilter;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(6.2, 1.55, 1);
+  sprite.scale.set(4.1, 1.02, 1);
   return sprite;
 }
 
 function buildFactoryEnvironment() {
   // Single seamless soft ice-blue floor across the entire viewport
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(220, 220),
+    new THREE.PlaneGeometry(240, 240),
     new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.95, metalness: 0.0 })
   );
   floor.rotation.x = -Math.PI / 2;
@@ -683,9 +684,9 @@ function buildFactoryEnvironment() {
     addBox(armPivot, 0.28, 0.14, 0.28, 0x334155, 0, 0.64, 1.28);
     robotArms.push(armPivot);
 
-    // Extra-large, crisp Station Label above each machine
+    // Proportionally sized, crisp Station Label above each machine
     const label = makeLabelSprite(st.name);
-    label.position.set(0, 4.15, 0);
+    label.position.set(0, 3.65, 0);
     g.add(label);
 
     const workerObj = createWorkerFigure(0x0284c7, 0x1e293b);
