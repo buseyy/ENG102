@@ -8,7 +8,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
-  --bg: #dce7ee;
+  --bg: #93c5fd;
   --surface: rgba(255, 255, 255, 0.95);
   --ink: #1e293b;
   --muted: #64748b;
@@ -35,7 +35,7 @@ html, body {
   display: flex; align-items: center; justify-content: space-between;
   background: var(--surface); backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 14px;
-  padding: 12px 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  padding: 12px 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
   z-index: 5; gap: 16px; flex-wrap: wrap;
 }
 .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
@@ -62,7 +62,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   display: flex; gap: 10px; background: var(--surface);
   backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.8);
   padding: 10px 14px; border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1); z-index: 5;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); z-index: 5;
   max-width: 96vw; overflow-x: auto;
 }
 .station-chip {
@@ -88,7 +88,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   position: fixed; top: 84px; left: 50%; transform: translateX(-50%);
   background: rgba(30, 41, 59, 0.9); color: #fff; padding: 8px 18px;
   border-radius: 20px; font-size: 12px; font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12); z-index: 4; pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.14); z-index: 4; pointer-events: none;
 }
 
 /* Modals */
@@ -101,7 +101,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .modal {
   background: #fff; width: min(740px, 100%); max-height: 92vh;
   overflow-y: auto; border-radius: 16px; padding: 24px;
-  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
 }
 .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
 .modal-header h2 { margin: 0; font-size: 20px; }
@@ -203,7 +203,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     <div class="modal-header">
       <div>
         <h2 id="wModalTitle">Assign Station Operator</h2>
-        <p id="wModalDesc">Evaluate the two highlighted station skills against each operator's hourly wage.</p>
+        <p id="wModalDesc">Compare the two highlighted station skills against each operator's hourly wage.</p>
         <div class="req-badges" id="wReqBadges"></div>
       </div>
       <button class="close-btn" onclick="closeModal('workerModal')">×</button>
@@ -248,7 +248,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 </div>
 
 <script>
-/* ---------------- DATA & TRADE-OFF ROSTER ---------------- */
+/* ---------------- DATA & PARETO TRADE-OFF ROSTER ---------------- */
 const SKILL_NAMES = ["Cutting", "Forming", "Assembly", "Electrical", "Testing", "Packaging"];
 
 const STATIONS = [
@@ -259,20 +259,22 @@ const STATIONS = [
   { id: 4, name: "5. Packaging",  short: "Packaging",  skills: [5, 2], pos: { x: 4.5, z: 6.5 },  workerPos: { x: 3.1, z: 8.1 },   desc: "Approved ovens are boxed and sealed for shipping." }
 ];
 
-// Cross-conflicting, tricky roster:
-// - Specialists have a 5 in one skill but 2 in the paired skill + high salary ($38-$44/hr)
-// - Multi-role veterans (Maya, Noah) excel across multiple stations so you can't put them everywhere
-// - Balanced mid-tier workers (Zoe, Ethan) offer 4+4 or 4+3 pairs at lower cost
+// Pareto-balanced roster:
+// - Alex ($42/hr) has 5+2 in Cutting (3.5 avg), matching Zoe ($27/hr) who has 3+4 (3.5 avg)!
+// - Maya ($45/hr) excels in both Cutting (4+4) and Assembly (4+5) — forcing a choice.
+// - Noah ($46/hr) excels in both Electrical (5+4) and Testing (4+5) — forcing a choice.
+// - Ethan ($31/hr) has 5+4 in Packaging and 3+4 in Assembly — strong dual-station value.
 const WORKERS = [
-  { id: 0, name: "Alex Morgan",  salary: 38, skills: [5, 2, 3, 1, 2, 2], shirt: 0x0284c7, hair: 0x1e293b },
-  { id: 1, name: "Maya Chen",    salary: 44, skills: [4, 4, 5, 3, 2, 2], shirt: 0x0369a1, hair: 0x0f172a },
-  { id: 2, name: "Noah Wilson",  salary: 45, skills: [2, 2, 4, 5, 4, 2], shirt: 0x1d4ed8, hair: 0x78350f },
-  { id: 3, name: "Lina Patel",   salary: 39, skills: [2, 2, 2, 3, 5, 3], shirt: 0x1e40af, hair: 0x1e293b },
-  { id: 4, name: "Ethan Brooks", salary: 32, skills: [2, 3, 4, 2, 2, 4], shirt: 0x0f766e, hair: 0x92400e },
-  { id: 5, name: "Zoe Kim",      salary: 29, skills: [3, 4, 3, 3, 2, 3], shirt: 0x2563eb, hair: 0x0f172a },
-  { id: 6, name: "Leo Garcia",   salary: 21, skills: [2, 3, 2, 2, 3, 3], shirt: 0x334155, hair: 0x451a03 }
+  { id: 0, name: "Alex Morgan",  salary: 42, skills: [5, 2, 3, 1, 2, 2], shirt: 0x0284c7, hair: 0x1e293b },
+  { id: 1, name: "Maya Chen",    salary: 45, skills: [4, 4, 5, 3, 2, 2], shirt: 0x0369a1, hair: 0x0f172a },
+  { id: 2, name: "Noah Wilson",  salary: 46, skills: [2, 2, 4, 5, 4, 2], shirt: 0x1d4ed8, hair: 0x78350f },
+  { id: 3, name: "Lina Patel",   salary: 36, skills: [2, 2, 2, 3, 5, 3], shirt: 0x1e40af, hair: 0x1e293b },
+  { id: 4, name: "Ethan Brooks", salary: 31, skills: [2, 3, 4, 2, 2, 5], shirt: 0x0f766e, hair: 0x92400e },
+  { id: 5, name: "Zoe Kim",      salary: 27, skills: [3, 4, 3, 2, 2, 3], shirt: 0x2563eb, hair: 0x0f172a },
+  { id: 6, name: "Leo Garcia",   salary: 20, skills: [3, 3, 3, 3, 3, 3], shirt: 0x334155, hair: 0x451a03 }
 ];
 
+// 5 Distinct Fault Types — guaranteed never to repeat within the same run
 const FAULT_TYPES = [
   {
     title: "Optical Sensor Calibration Drift",
@@ -299,6 +301,24 @@ const FAULT_TYPES = [
       { title: "Replace Pneumatic Valve Block", sub: "Priority replacement with zero rework.", cost: 155, delay: 1.8 },
       { title: "Purge Moisture & Reseat Seals", sub: "Drain compressor line and tighten fittings.", cost: 60, delay: 5.0 },
       { title: "Manual Cycle Release", sub: "Operator manually releases clamps each cycle.", cost: 25, delay: 9.0 }
+    ]
+  },
+  {
+    title: "PLC Logic Controller Desync",
+    desc: "Control relay timing desynchronized during cycle handoff at",
+    options: [
+      { title: "Flash Firmware & Reboot Bus", sub: "Engineering team resets controller bus immediately.", cost: 110, delay: 1.2 },
+      { title: "Step-by-Step Relay Reset", sub: "Manually verify and reset each relay bank.", cost: 45, delay: 4.0 },
+      { title: "Manual Trigger Override", sub: "Operator triggers each cycle manually.", cost: 10, delay: 7.5 }
+    ]
+  },
+  {
+    title: "Conveyor Guide Rail Misalignment",
+    desc: "Chassis guide rail shifted under load at",
+    options: [
+      { title: "Precision Laser Rail Lock", sub: "Install heavy-duty locking brackets.", cost: 145, delay: 1.6 },
+      { title: "Re-torque Mounting Bolts", sub: "Realign guide rail and tighten fasteners.", cost: 50, delay: 4.8 },
+      { title: "Temporary Shim Adjustment", sub: "Insert spacer shims and run cautiously.", cost: 18, delay: 8.0 }
     ]
   }
 ];
@@ -366,7 +386,6 @@ function getStationRating(worker, stationIdx) {
 }
 
 /* ---------------- EXACT BENCHMARK SOLVER ---------------- */
-// Computes true theoretical best time and lowest cost across all 2,520 permutations
 const BELT_SPEED = 4.6;
 const SIM_RATE = 0.32;
 const BASE_PROCESS_TIME = 1.05;
@@ -440,6 +459,7 @@ let state = {
   repairCost: 0,
   downtimeMinutes: 0,
   breakdownsTriggered: 0,
+  usedFaultIndices: [],
   brokenStation: -1,
   lastBreakdownUnit: -2
 };
@@ -464,8 +484,8 @@ let clock = new THREE.Clock();
 function initScene() {
   const container = document.getElementById("canvas-container");
   scene = new THREE.Scene();
-  // Soft, eye-friendly pastel sky-slate background
-  scene.background = new THREE.Color(0xdce7ee);
+  // Soft, calm pastel sky-blue background
+  scene.background = new THREE.Color(0x93c5fd);
 
   const aspect = window.innerWidth / window.innerHeight;
   const frustum = 15.2;
@@ -486,10 +506,11 @@ function initScene() {
   raycaster = new THREE.Raycaster();
   mouse = new THREE.Vector2();
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.15);
+  // Balanced studio lighting so the blue floor never washes out to white
+  const hemi = new THREE.HemisphereLight(0xf8fafc, 0x3b82f6, 0.85);
   scene.add(hemi);
 
-  const dir = new THREE.DirectionalLight(0xfffbeb, 0.85);
+  const dir = new THREE.DirectionalLight(0xffffff, 0.55);
   dir.position.set(14, 28, 16);
   dir.castShadow = true;
   dir.shadow.mapSize.set(2048, 2048);
@@ -534,7 +555,7 @@ function makeLabelSprite(text) {
   const canvas = document.createElement("canvas");
   canvas.width = 512; canvas.height = 128;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+  ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
   ctx.beginPath();
   ctx.roundRect(36, 18, 440, 92, 18);
   ctx.fill();
@@ -554,26 +575,26 @@ function makeLabelSprite(text) {
 }
 
 function buildFactoryEnvironment() {
-  // Smooth, grid-free, matte pastel floor (no eye-straining grid lines)
+  // Soft Ice-Blue Matte Factory Floor (zero white glare, zero grid lines)
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(70, 60),
-    new THREE.MeshStandardMaterial({ color: 0xd0e0ea, roughness: 0.95 })
+    new THREE.PlaneGeometry(80, 70),
+    new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.95, metalness: 0.0 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // Subtle floor zone pad beneath the assembly line
+  // Slightly deeper soft-blue work zone mat under the production line
   const zonePad = new THREE.Mesh(
     new THREE.PlaneGeometry(34, 21),
-    new THREE.MeshStandardMaterial({ color: 0xc5d8e4, roughness: 0.95 })
+    new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.95, metalness: 0.0 })
   );
   zonePad.rotation.x = -Math.PI / 2;
   zonePad.position.set(-2, 0.005, 0);
   zonePad.receiveShadow = true;
   scene.add(zonePad);
 
-  // Smooth S-Curved Conveyor Belt (no busy white spinning rollers)
+  // Smooth S-Curved Conveyor Belt
   for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
     const a = PATH_WAYPOINTS[i];
     const b = PATH_WAYPOINTS[i + 1];
@@ -582,14 +603,12 @@ function buildFactoryEnvironment() {
     const midZ = (a.z + b.z) / 2;
     const isHorizontal = Math.abs(b.x - a.x) > Math.abs(b.z - a.z);
 
-    // Matte Slate Frame & Smooth Charcoal Belt Surface
     const w = isHorizontal ? len + 1.4 : 1.45;
     const d = isHorizontal ? 1.45 : len + 1.4;
-    addBox(scene, w, 0.24, d, 0x475569, midX, 0.82, midZ, 0.65, 0.2);
-    addBox(scene, isHorizontal ? len + 1.2 : 1.16, 0.06, isHorizontal ? 1.16 : len + 1.2, 0x27303f, midX, 0.96, midZ, 0.85, 0.05);
+    addBox(scene, w, 0.24, d, 0x334155, midX, 0.82, midZ, 0.65, 0.2);
+    addBox(scene, isHorizontal ? len + 1.2 : 1.16, 0.06, isHorizontal ? 1.16 : len + 1.2, 0x1e293b, midX, 0.96, midZ, 0.85, 0.05);
 
-    // Subtle moving belt markers (spaced gently so they don't flicker)
-    const count = Math.max(1, Math.floor(len / 2.6));
+    const count = Math.max(1, Math.floor(len / 2.8));
     for (let s = 0; s < count; s++) {
       const distOffset = (s / count) * len;
       const stripe = addBox(
@@ -603,13 +622,12 @@ function buildFactoryEnvironment() {
       beltStripes.push({ mesh: stripe, a, b, len, offset: distOffset });
     }
 
-    // Conveyor Support Legs
     const legCount = Math.max(2, Math.floor(len / 4.2));
     for (let l = 0; l <= legCount; l++) {
       const lx = a.x + ((b.x - a.x) * l) / legCount;
       const lz = a.z + ((b.z - a.z) * l) / legCount;
-      addBox(scene, 0.14, 0.78, 0.14, 0x64748b, lx - 0.5, 0.39, lz - 0.5);
-      addBox(scene, 0.14, 0.78, 0.14, 0x64748b, lx + 0.5, 0.39, lz + 0.5);
+      addBox(scene, 0.14, 0.78, 0.14, 0x475569, lx - 0.5, 0.39, lz - 0.5);
+      addBox(scene, 0.14, 0.78, 0.14, 0x475569, lx + 0.5, 0.39, lz + 0.5);
     }
   }
 
@@ -642,7 +660,7 @@ function buildFactoryEnvironment() {
     addCyl(fl, 0.28, 0.22, 0x1e293b, wx, 0.28, wz, 0, Math.PI / 2);
   }
 
-  // 5 Matte Mustard-Amber & Slate Production Stations
+  // 5 Industrial Mustard-Yellow & Terracotta Stations
   STATIONS.forEach((st, idx) => {
     const g = new THREE.Group();
     g.position.set(st.pos.x, 0, st.pos.z - 1.85);
@@ -650,16 +668,13 @@ function buildFactoryEnvironment() {
     scene.add(g);
     machineGroups.push(g);
 
-    // Muted, matte industrial mustard-yellow housing + warm terracotta plinth
     addBox(g, 2.35, 2.05, 1.75, 0xeab308, 0, 1.08, 0, 0.65, 0.15);
     addBox(g, 2.42, 0.24, 1.82, 0xc2410c, 0, 0.12, 0, 0.7);
     addBox(g, 1.35, 0.95, 0.1, 0x1e293b, 0, 1.15, 0.85, 0.5);
 
-    // Soft Blue Monitor Screen
     addBox(g, 1.25, 0.72, 0.12, 0xf1f5f9, 0, 2.55, 0);
-    addBox(g, 1.1, 0.56, 0.14, 0x38bdf8, 0, 2.55, 0.01);
+    addBox(g, 1.1, 0.56, 0.14, 0x0284c7, 0, 2.55, 0.01);
 
-    // Signal Tower
     addCyl(g, 0.04, 0.55, 0x475569, 0.92, 2.35, 0.65);
     const lightMat = new THREE.MeshStandardMaterial({
       color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.35
@@ -669,7 +684,6 @@ function buildFactoryEnvironment() {
     g.add(lightMesh);
     signalLights.push(lightMesh);
 
-    // Matte Mustard & Terracotta Articulated Robotic Arm
     const armPivot = new THREE.Group();
     armPivot.position.set(-0.6, 2.1, 0.35);
     g.add(armPivot);
@@ -681,12 +695,10 @@ function buildFactoryEnvironment() {
     addBox(armPivot, 0.28, 0.14, 0.28, 0x334155, 0, 0.64, 1.28);
     robotArms.push(armPivot);
 
-    // Station Label
     const label = makeLabelSprite(st.name);
     label.position.set(0, 3.65, 0);
     g.add(label);
 
-    // Worker Figure (Hidden until assigned)
     const workerObj = createWorkerFigure(0x0284c7, 0x1e293b);
     workerObj.group.position.set(st.workerPos.x, 0, st.workerPos.z);
     workerObj.group.rotation.y = Math.PI;
@@ -996,7 +1008,7 @@ function onResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-/* ---------------- PROBABILISTIC BREAKDOWN ENGINE (MAX 2) ---------------- */
+/* ---------------- PROBABILISTIC BREAKDOWN ENGINE (MAX 2, NON-REPEATING) ---------------- */
 function maybeTriggerBreakdown(stationIdx) {
   if (state.breakdownsTriggered >= 2) return;
   if (state.completedUnits - state.lastBreakdownUnit < 2) return;
@@ -1004,7 +1016,7 @@ function maybeTriggerBreakdown(stationIdx) {
   const worker = WORKERS[assignments[stationIdx]];
   const avgSkill = getStationRating(worker, stationIdx);
   // Lower dual-skill average increases fault probability per step
-  const faultChance = Math.max(0.01, (5.2 - avgSkill) * 0.022);
+  const faultChance = Math.max(0.012, (5.2 - avgSkill) * 0.023);
 
   if (Math.random() < faultChance) {
     state.paused = true;
@@ -1016,7 +1028,11 @@ function maybeTriggerBreakdown(stationIdx) {
     signalLights[stationIdx].material.color.setHex(0xdc2626);
     signalLights[stationIdx].material.emissive.setHex(0xdc2626);
 
-    const fault = FAULT_TYPES[(state.breakdownsTriggered - 1 + stationIdx) % FAULT_TYPES.length];
+    // Pick a random fault that has NOT occurred yet in this run
+    const availableIndices = FAULT_TYPES.map((_, i) => i).filter(i => !state.usedFaultIndices.includes(i));
+    const chosenIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+    state.usedFaultIndices.push(chosenIdx);
+    const fault = FAULT_TYPES[chosenIdx];
     const stName = STATIONS[stationIdx].name;
 
     document.getElementById("bModalTitle").textContent = `⚠️ ${fault.title}`;
@@ -1093,7 +1109,6 @@ function finishGame() {
   const userTotalCost = Math.round(state.laborCost + state.repairCost);
   const userTotalTime = Math.round(state.simMinutes * 10) / 10;
 
-  // True mathematical benchmarks computed from all 2,520 possible worker permutations
   const lowestCostBenchmark = BENCHMARKS.bestCostRun;
   const fastestBenchmark    = BENCHMARKS.bestTimeRun;
 
@@ -1182,7 +1197,6 @@ function animate() {
   });
 
   if (state.running && !state.paused && !state.finished) {
-    // Gentle belt stripe movement (only while conveyor is advancing)
     if (!activeProduct.isProcessing) {
       beltStripes.forEach(s => {
         s.offset = (s.offset + dt * BELT_SPEED) % s.len;
